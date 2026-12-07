@@ -3,5 +3,8 @@
   "rank": "Bronze",
   "xp": 500,
   "completed": ["B1", "B2", "B3", "B4", "B5"],
-  "current": "B6"
+  "current": "B6",
+  "bugsFixed": 4,
+  "examsPassed": 0,
+  "studyDays": ["2026-11-25", "2026-11-26", "2026-11-27", "2026-12-06"]
 }

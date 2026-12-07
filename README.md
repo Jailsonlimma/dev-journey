@@ -10,7 +10,8 @@ My battle pass for learning programming from the ground up, from logic to full s
 ## How it works
 
 - Six ranks, each tied to real skills and to what someone at that level can do.
-- Every rank is a list of short missions (5 to 15 minutes each) ending in a boss project.
+- Every rank is a list of missions ending in a boss project. Each mission is a lesson: explanation, practice activities, then an exam to pass.
+- A step-by-step debugger shows code running line by line, and medals level up from bronze to silver to gold as skills grow.
 - A mission only counts when its code is committed in [`missions/`](missions/).
 - [`progress.json`](progress.json) is the single source of truth. The page and the badges above read from it.
 

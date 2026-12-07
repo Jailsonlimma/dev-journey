@@ -4,162 +4,209 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dev Journey</title>
-<meta name="description" content="Meu passe de batalha para aprender programação: ranks, missões e um laboratório de código interativo.">
+<meta name="description" content="Meu passe de batalha para aprender programação: missões, aulas, provas, debug e conquistas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#0C1A3D; --deep:#081230; --panel:#16295A; --panel2:#1C3470; --edge:#2B4C93;
-  --moon:#8EC9FF; --lamp:#FFC857; --grass:#5FD99A; --grass-d:#2E9E68; --red:#FF8A8A;
+  --moon:#8EC9FF; --lamp:#FFC857; --lamp-d:#B88A2C; --grass:#5FD99A; --grass-d:#2E9E68; --red:#FF8A8A;
   --text:#EAF2FF; --muted:#A9BDE3; --faint:#6C84B8;
   --bronze:#D69A6A; --silver:#C3CEDC; --gold:#F2C14E; --platinum:#7FE0D6; --diamond:#9ED0FF; --master:#C9A2FF;
-  --px:'Press Start 2P',monospace; --body:'Pixelify Sans',system-ui,sans-serif;
+  --font:'Atkinson Hyperlegible',system-ui,sans-serif; --mono:ui-monospace,Consolas,'Cascadia Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--body);font-size:18px;background:var(--deep);color:var(--text);line-height:1.5;min-height:100vh}
+body{font-family:var(--font);font-size:17px;background:var(--deep);color:var(--text);line-height:1.6;min-height:100vh}
 a{color:var(--moon)}
-button{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-
-/* Pixel frame: notched corners */
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 96px}
 .px{background:var(--panel);box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge)}
+code{font-family:var(--mono);font-size:.92em;color:var(--moon)}
 
-/* Top bar */
-.bar{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
-.logo{font-family:var(--px);font-size:14px;color:var(--moon)}
-.updated{font-size:15px;color:var(--faint)}
+/* Header + navigation */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0}
+.logo{font-size:18px;font-weight:700;letter-spacing:.5px;color:var(--moon);text-decoration:none}
+.nav{display:flex;gap:4px}
+.nav a{display:flex;align-items:center;gap:8px;padding:8px 14px;color:var(--muted);text-decoration:none;font-weight:700;font-size:16px}
+.nav a[aria-current="page"]{color:var(--text);background:var(--panel2);box-shadow:0 -3px 0 0 var(--lamp) inset}
+.nav svg{width:20px;height:20px;flex:none}
+.bottomnav{display:none}
+.view{display:none}
+.view.on{display:block}
 
-/* Scene */
-.scene{position:relative;margin-top:4px}
-.scene svg{display:block;width:100%;height:auto;image-rendering:pixelated}
-.hud{position:absolute;left:20px;top:20px;width:min(420px,calc(100% - 40px));padding:16px 18px;background:rgba(12,26,61,.88)}
-.hud-top{display:flex;gap:14px;align-items:center}
-.gem{width:44px;height:44px;flex:none;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
-.rank{font-family:var(--px);font-size:15px;line-height:1.5}
-.rank small{display:block;font-family:var(--body);font-size:16px;color:var(--muted)}
-.blocks{display:flex;gap:4px;margin:14px 0 8px}
-.blocks i{flex:1;height:14px;background:var(--deep)}
-.blocks i.on{background:var(--grass)}
-.hud-meta{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
-.hud-meta b{color:var(--lamp);font-weight:500}
-.equals{margin-top:8px;font-size:16px;color:var(--moon)}
-.caption{font-size:15px;color:var(--faint);margin-top:10px;text-align:right}
-
-/* Next mission */
-.next{display:flex;align-items:center;gap:16px;margin-top:28px;padding:16px 20px}
-.lampdot{width:14px;height:14px;background:var(--lamp);flex:none;animation:glow 1.8s infinite}
-@keyframes glow{50%{box-shadow:0 0 14px 4px rgba(255,200,87,.6)}}
-.next .what{flex:1}
-.next .k{font-size:15px;color:var(--lamp)}
-.next .t{font-size:20px;font-weight:700}
-.next .d{font-size:16px;color:var(--muted)}
-.btn{background:var(--grass);color:var(--deep);border:0;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 -3px 0 0 var(--grass-d) inset}
+h1{font-size:28px;line-height:1.25}
+h2{font-size:22px;line-height:1.3}
+h3{font-size:19px;line-height:1.35}
+.lead{color:var(--muted);margin-top:6px;max-width:68ch}
+section{margin-top:40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grass);color:var(--deep);border:0;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 -3px 0 0 var(--grass-d) inset}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:var(--panel2);color:var(--moon);box-shadow:0 -3px 0 0 var(--deep) inset}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 
-section{margin-top:48px}
-h2{font-family:var(--px);font-size:16px;line-height:1.6;color:var(--text)}
-.lead{color:var(--muted);font-size:17px;margin-top:6px}
+/* Scene */
+.scene{position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.hud{position:absolute;left:20px;top:20px;width:min(400px,calc(100% - 40px));padding:16px 18px;background:rgba(12,26,61,.9)}
+.hud-top{display:flex;gap:14px;align-items:center}
+.gem{width:44px;height:44px;flex:none;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+.rank{font-size:22px;font-weight:700;line-height:1.25}
+.rank small{display:block;font-size:16px;font-weight:400;color:var(--muted)}
+.hud-meta{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:10px}
+.hud-meta b{color:var(--lamp)}
+.equals{margin-top:4px;font-size:16px;color:var(--moon)}
+.caption{font-size:15px;color:var(--faint);margin-top:10px;text-align:right}
 
-/* Season tabs */
+/* Pass */
 .pass-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .tab{background:var(--panel);border:0;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
 .tab .sw{width:12px;height:12px}
 .tab[aria-selected="true"]{background:var(--panel2);color:var(--text);box-shadow:0 -3px 0 0 var(--lamp) inset}
-.tab.locked{opacity:.6}
 .arrows{display:flex;gap:8px}
 .arrows .btn{padding:10px 14px}
+.stage{margin-top:20px;background:var(--night);padding:28px 0 24px;box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge)}
+.cards{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 28px;padding:6px 28px 18px;scrollbar-color:var(--edge) var(--night)}
+.mcard{flex:0 0 calc((100% - 3*28px)/4);min-width:200px;min-height:190px;scroll-snap-align:start;border:0;text-align:left;cursor:pointer;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--panel);color:var(--text);text-decoration:none;box-shadow:8px 8px 0 0 var(--deep)}
+.mcard:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 0 var(--deep)}
+.mcard .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--faint)}
+.mcard .row b{font-weight:700}
+.mcard .ct{font-size:20px;font-weight:700;line-height:1.25}
+.mcard .boss{font-size:14px;color:var(--gold);font-weight:700}
+.mcard .st{margin-top:auto;font-size:15px;font-weight:700}
+.mcard.now{background:var(--lamp);color:var(--deep);box-shadow:8px 8px 0 0 #F5F0D8}
+.mcard.now .row{color:#5C4513}
+.mcard.done{box-shadow:8px 8px 0 0 var(--grass-d),inset 0 0 0 3px var(--grass-d)}
+.mcard.done .st{color:var(--grass)}
+.mcard.locked{opacity:.55}
+.mcard.locked .st{color:var(--faint)}
+.progress{margin:6px 28px 0;height:22px;background:#3A4560;position:relative}
+.progress i{display:flex;align-items:center;justify-content:flex-end;height:100%;background:var(--lamp);transition:width .8s;font-style:normal}
+.progress span{padding:0 8px;font-size:14px;font-weight:700;color:var(--deep);white-space:nowrap}
+.progress.low span{position:absolute;left:100%;color:var(--text)}
+.progress i{position:relative}
+.progress-meta{display:flex;justify-content:space-between;margin:8px 28px 0;font-size:15px;color:var(--muted)}
 
-/* Horizontal track */
-.track-wrap{position:relative;margin-top:20px;background:var(--night);padding:20px 0 16px;box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge)}
-.track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:0 20px 12px;scrollbar-color:var(--edge) var(--night)}
-.col{flex:0 0 176px;scroll-snap-align:start;display:grid;grid-template-rows:auto 56px auto;padding:0 8px}
-.card{position:relative;padding:14px 12px;min-height:150px;background:var(--panel);border:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge)}
-.card:hover{background:var(--panel2)}
-.card .id{font-family:var(--px);font-size:10px;color:var(--faint)}
-.card .ct{font-weight:700;font-size:17px;line-height:1.25}
-.card .boss{font-size:14px;color:var(--gold)}
-.card .st{margin-top:auto;font-size:14px;color:var(--faint)}
-.card.done .st{color:var(--grass)}
-.card.done{box-shadow:0 -3px 0 0 var(--grass-d),0 3px 0 0 var(--grass-d),-3px 0 0 0 var(--grass-d),3px 0 0 0 var(--grass-d)}
-.card.now{box-shadow:0 -3px 0 0 var(--lamp),0 3px 0 0 var(--lamp),-3px 0 0 0 var(--lamp),3px 0 0 0 var(--lamp);animation:glow 1.8s infinite}
-.card.now .st{color:var(--lamp)}
-.card.locked{opacity:.55}
-.card.sel{background:var(--panel2);outline:3px solid var(--moon);outline-offset:3px}
-.node{position:relative;display:grid;place-items:center}
-.node::before{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:6px;margin-top:-3px;background:var(--panel2)}
-.node.fill::before{background:var(--grass)}
-.node.half::before{background:linear-gradient(90deg,var(--grass) 50%,var(--panel2) 50%)}
-.lvl{position:relative;width:38px;height:38px;display:grid;place-items:center;font-family:var(--px);font-size:11px;background:var(--deep);color:var(--faint);box-shadow:0 0 0 3px var(--panel2)}
-.node.fill .lvl,.node.half .lvl{background:var(--grass);color:var(--deep);box-shadow:0 0 0 3px var(--grass-d)}
-.node.cur .lvl{background:var(--lamp);color:var(--deep);box-shadow:0 0 0 3px #B88A2C}
-.reward{padding:12px;min-height:92px;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;box-shadow:0 -3px 0 0 var(--panel2),0 3px 0 0 var(--panel2),-3px 0 0 0 var(--panel2),3px 0 0 0 var(--panel2)}
-.reward .ico{width:30px;height:30px;display:grid;place-items:center;font-family:var(--px);font-size:9px;color:var(--deep)}
-.reward .rt{font-size:14px;color:var(--muted);line-height:1.2}
-.reward.got .rt{color:var(--text)}
-.reward:not(.got){opacity:.6}
-.coin{background:var(--lamp);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
-.badgeico{background:var(--moon);clip-path:polygon(50% 0,100% 30%,85% 100%,15% 100%,0 30%)}
-.rankico{clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
-.legend{display:flex;gap:18px;flex-wrap:wrap;padding:6px 28px 0;font-size:14px;color:var(--faint)}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:10px;height:10px;display:inline-block}
+/* Lesson */
+.lesson-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:15px;margin-top:6px}
+.steps{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+.steps button{display:flex;align-items:center;gap:10px;background:var(--panel);border:0;padding:10px 16px;cursor:pointer;font-weight:700;color:var(--muted)}
+.steps button .n{width:26px;height:26px;display:grid;place-items:center;background:var(--deep);font-size:14px}
+.steps button[aria-selected="true"]{background:var(--panel2);color:var(--text);box-shadow:0 -3px 0 0 var(--lamp) inset}
+.steps button.ok .n{background:var(--grass);color:var(--deep)}
+.steps button:disabled{opacity:.5;cursor:not-allowed}
+.pane{margin-top:20px;padding:24px}
+.prose{max-width:70ch}
+.prose p{margin-top:12px}
+.prose h3{margin-top:24px}
+.prose ul{margin:10px 0 0 22px}
+.prose li{margin-top:6px}
+pre.code{background:var(--deep);padding:14px 16px;margin-top:12px;font-family:var(--mono);font-size:15px;line-height:1.55;overflow-x:auto;white-space:pre}
+.k{color:#C9A2FF}.f{color:#8EC9FF}.num{color:#FFC857}.c{color:var(--faint)}.s{color:#9BE7B5}
+.callout{margin-top:16px;padding:14px 16px;background:var(--deep);box-shadow:inset 4px 0 0 var(--lamp)}
+.q{padding:18px 0;border-bottom:2px solid var(--panel2)}
+.q:last-of-type{border-bottom:0}
+.q .qt{font-weight:700}
+.q pre.code{margin-top:10px}
+.answer{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.field{background:var(--deep);border:0;box-shadow:0 0 0 3px var(--panel2) inset;color:var(--text);padding:10px 12px;font-family:var(--mono);font-size:15px;width:120px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:center;background:var(--deep);padding:10px 14px;cursor:pointer}
+.opt input{accent-color:var(--lamp);width:18px;height:18px}
+.fb{font-weight:700;font-size:16px}
+.fb.ok{color:var(--grass)}.fb.no{color:var(--red)}
+.hint{margin-top:8px;font-size:15px;color:var(--muted)}
+.result{margin-top:20px;padding:18px;background:var(--deep)}
+.result h3{font-size:22px}
+.result.pass{box-shadow:inset 0 0 0 3px var(--grass)}
+.result.fail{box-shadow:inset 0 0 0 3px var(--red)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--text);margin-bottom:8px}
 
-/* Detail */
-.detail{margin-top:24px;padding:20px 22px;display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:start}
-.detail h3{font-size:22px;font-weight:700}
-.detail p{color:var(--muted);font-size:17px;max-width:62ch}
-.detail .tag{font-size:15px;color:var(--lamp)}
-.detail .tag.ok{color:var(--grass)}
-.detail .actions{display:flex;gap:10px;align-items:center}
-
-/* Lab */
+/* Debug */
 .lab{margin-top:20px;padding:20px;display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
-.code{background:var(--deep);padding:12px 0;font-family:ui-monospace,Consolas,monospace;font-size:15px;overflow-x:auto}
-.ln{display:flex;padding:2px 14px;white-space:pre;border-left:4px solid transparent}
+.codebox{background:var(--deep);padding:12px 0;font-family:var(--mono);font-size:15px;overflow-x:auto}
+.ln{display:flex;padding:2px 14px;border-left:4px solid transparent}
 .ln .no{width:26px;color:var(--faint);flex:none;user-select:none}
+.ln .src{white-space:pre}
 .ln.hl{background:rgba(142,201,255,.14);border-left-color:var(--moon)}
 .ln.hl-true{background:rgba(95,217,154,.16);border-left-color:var(--grass)}
 .ln.hl-false{background:rgba(255,138,138,.12);border-left-color:var(--red)}
-.k{color:#C9A2FF}.f{color:#8EC9FF}.num{color:#FFC857}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.field{flex:1;min-width:140px;background:var(--deep);border:0;box-shadow:0 0 0 3px var(--panel2) inset;color:var(--text);padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:15px}
-.predict{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;font-size:16px;color:var(--muted)}
-.predict .field{flex:0 0 90px;min-width:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.controls .field{flex:1;min-width:140px;width:auto}
+select.field{width:auto;font-family:var(--font)}
+.predict{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;color:var(--muted)}
+.predict .field{width:90px}
 .verdict{margin-top:10px;font-weight:700;min-height:26px}
 .verdict.ok{color:var(--grass)}.verdict.no{color:var(--red)}
 .boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .box{background:var(--deep);padding:12px;text-align:center}
-.box .bl{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--muted)}
-.box .bv{font-family:var(--px);font-size:22px;margin-top:8px}
+.box .bl{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.box .bv{font-size:30px;font-weight:700;margin-top:4px}
 .box.total{box-shadow:0 0 0 3px var(--grass) inset}
 .box.total .bv{color:var(--grass)}
 .flash{animation:flash .6s}
 @keyframes flash{0%{transform:scale(1.3);color:var(--lamp)}100%{transform:scale(1)}}
-.explain{margin-top:12px;background:var(--deep);padding:12px 14px;min-height:78px;font-size:17px}
-.explain b{color:var(--lamp);font-weight:500}
+.explain{margin-top:12px;background:var(--deep);padding:12px 14px;min-height:78px}
+.explain b{color:var(--lamp)}
 .hist{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
 .hist th,.hist td{padding:6px 8px;text-align:left;border-bottom:2px solid var(--panel2)}
 .hist th{color:var(--faint);font-weight:400}
-.hist td code{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.hist td code{font-size:14px;color:var(--text)}
 
-.how{margin:48px 0 64px;padding:16px 20px;font-size:16px;color:var(--muted)}
-.how code{color:var(--moon);font-family:ui-monospace,Consolas,monospace}
+/* Medals */
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px;margin-top:24px}
+.medal{text-align:center;background:none;border:0;cursor:pointer;padding:6px}
+.ring{width:96px;height:96px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--panel);box-shadow:inset 0 0 0 6px #33456E,0 0 0 3px var(--deep)}
+.ring svg{width:44px;height:44px;color:var(--faint)}
+.medal.t1 .ring{box-shadow:inset 0 0 0 6px var(--bronze),0 0 0 3px #6B4428}
+.medal.t2 .ring{box-shadow:inset 0 0 0 6px var(--silver),0 0 0 3px #6E7A8A}
+.medal.t3 .ring{box-shadow:inset 0 0 0 6px var(--gold),0 0 0 3px #8C6A12;background:#2A3A6A}
+.medal.t1 svg{color:var(--bronze)}.medal.t2 svg{color:var(--silver)}.medal.t3 svg{color:var(--gold)}
+.medal .mn{font-weight:700;margin-top:10px;font-size:16px}
+.medal .mt{font-size:14px;color:var(--muted)}
+.mbar{height:6px;background:var(--deep);margin:8px auto 0;width:80%}
+.mbar i{display:block;height:100%;background:var(--platinum)}
+.medal[aria-pressed="true"] .ring{outline:3px solid var(--moon);outline-offset:4px}
+.mdetail{margin-top:28px;padding:20px 22px}
+.tiers{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.tiers span{padding:6px 12px;background:var(--deep);font-size:15px;color:var(--muted)}
+.tiers span.got{color:var(--deep);font-weight:700}
 
-@media (max-width:860px){
+/* Journey */
+.slider{display:flex;align-items:center;gap:16px;margin-top:20px;flex-wrap:wrap}
+.slider input{flex:1;min-width:200px;accent-color:var(--lamp)}
+.slider output{font-size:22px;font-weight:700;color:var(--lamp);min-width:110px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.big .px{padding:18px}
+.big .v{font-size:30px;font-weight:700;color:var(--lamp);line-height:1.2}
+.big .l{color:var(--muted);font-size:15px}
+.jt{width:100%;border-collapse:collapse;margin-top:24px}
+.jt th,.jt td{text-align:left;padding:12px 10px;border-bottom:2px solid var(--panel2)}
+.jt th{color:var(--faint);font-weight:400;font-size:15px}
+.jt td .sw{display:inline-block;width:12px;height:12px;margin-right:8px}
+.jt .done{color:var(--grass);font-weight:700}
+.note{margin-top:20px;color:var(--muted);font-size:15px;max-width:72ch}
+
+@media (max-width:900px){
   .lab{grid-template-columns:1fr}
+  .mcard{flex-basis:calc((100% - 28px)/2)}
 }
-@media (max-width:640px){
+@media (max-width:720px){
+  .nav{display:none}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--night);box-shadow:0 -3px 0 0 var(--edge)}
+  .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;color:var(--faint);text-decoration:none;font-size:12px;font-weight:700}
+  .bottomnav a[aria-current="page"]{color:var(--lamp)}
+  .bottomnav svg{width:22px;height:22px}
   .hud{position:static;width:auto;margin-top:16px}
   .caption{text-align:left}
-  .next{flex-wrap:wrap}
-  .next .btn{width:100%}
-  .detail{grid-template-columns:1fr}
-  .col{flex-basis:160px}
+  .mcard{flex-basis:78%}
+  .big{grid-template-columns:1fr}
+  .pane{padding:18px}
+  h1{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -167,57 +214,63 @@ h2{font-family:var(--px);font-size:16px;line-height:1.6;color:var(--text)}
 <body>
 <div class="wrap">
   <header class="bar">
-    <div class="logo">DEV JOURNEY</div>
-    <div class="updated" id="updated"></div>
+    <a class="logo" href="#passe">DEV JOURNEY</a>
+    <nav class="nav" id="nav" aria-label="Principal"></nav>
   </header>
 
-  <div class="scene">
-    <svg id="town" viewBox="0 -30 192 114" shape-rendering="crispEdges" role="img" aria-label="Cidade em pixel art à noite. Cada janela acesa é uma missão concluída."></svg>
-    <div class="hud px" id="hud"></div>
+  <!-- PASSE -->
+  <main>
+  <div class="view" id="view-passe">
+    <div class="scene">
+      <svg id="town" viewBox="0 -30 192 114" shape-rendering="crispEdges" role="img" aria-label="Cidade em pixel art à noite. Cada janela acesa é uma missão concluída."></svg>
+      <div class="hud px" id="hud"></div>
+    </div>
+    <p class="caption" id="caption"></p>
+
+    <section aria-labelledby="pass-title">
+      <div class="pass-head">
+        <div>
+          <h2 id="pass-title">Passe de batalha</h2>
+          <p class="lead">Cada rank é uma temporada. Toque numa missão para abrir a aula.</p>
+        </div>
+        <div class="arrows">
+          <button class="btn ghost" id="prev" aria-label="Missões anteriores">&lt;</button>
+          <button class="btn ghost" id="fwd" aria-label="Próximas missões">&gt;</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="stage">
+        <div class="cards" id="cards"></div>
+        <div class="progress" role="progressbar" id="pbar" aria-valuemin="0" aria-valuemax="100"><i id="pfill"><span id="ptext"></span></i></div>
+        <div class="progress-meta" id="pmeta"></div>
+      </div>
+    </section>
   </div>
-  <p class="caption" id="caption"></p>
 
-  <div class="next px" id="next"></div>
+  <!-- AULA -->
+  <div class="view" id="view-aula"></div>
 
-  <section aria-labelledby="pass-title">
-    <div class="pass-head">
-      <div>
-        <h2 id="pass-title">Passe de batalha</h2>
-        <p class="lead">Cada rank é uma temporada. Termine as missões para subir.</p>
-      </div>
-      <div class="arrows">
-        <button class="btn ghost" id="prev" aria-label="Rolar para a esquerda">&lt;</button>
-        <button class="btn ghost" id="nextBtn" aria-label="Rolar para a direita">&gt;</button>
-      </div>
-    </div>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="track-wrap">
-      <div class="track" id="track"></div>
-      <div class="legend">
-        <span><i style="background:var(--grass)"></i>Concluída</span>
-        <span><i style="background:var(--lamp)"></i>Agora</span>
-        <span><i style="background:var(--panel2)"></i>Bloqueada</span>
-      </div>
-    </div>
-    <div class="detail px" id="detail" aria-live="polite"></div>
-  </section>
-
-  <section aria-labelledby="lab-title">
-    <h2 id="lab-title">Laboratório do loop</h2>
-    <p class="lead">Mude a lista, chute o resultado e avance o código uma linha por vez.</p>
+  <!-- DEBUG -->
+  <div class="view" id="view-debug">
+    <h1>Debug</h1>
+    <p class="lead">Veja o código rodar linha por linha. Mude a lista, chute o resultado e avance um passo de cada vez.</p>
     <div class="lab px">
       <div>
-        <div class="code" id="code"></div>
+        <div class="controls" style="margin-top:0">
+          <label for="preset" class="hint" style="margin:0">Programa:</label>
+          <select class="field" id="preset"></select>
+        </div>
+        <div class="codebox" id="code" style="margin-top:12px"></div>
         <div class="controls">
           <input class="field" id="listInput" value="3, 4, 7, 10" aria-label="Lista de números separados por vírgula">
           <button class="btn ghost" id="resetBtn">Recomeçar</button>
           <button class="btn" id="stepBtn">Próximo passo</button>
         </div>
         <div class="predict">
-          <label for="guess">Seu chute para o total final:</label>
+          <label for="guess">Seu chute para o resultado:</label>
           <input class="field" id="guess" inputmode="numeric" placeholder="?">
         </div>
-        <div class="verdict" id="verdict"></div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
       </div>
       <div>
         <div class="boxes">
@@ -225,246 +278,435 @@ h2{font-family:var(--px);font-size:16px;line-height:1.6;color:var(--text)}
           <div class="box"><div class="bl">x % 2</div><div class="bv" id="vr">-</div></div>
           <div class="box total"><div class="bl">total</div><div class="bv" id="vt">-</div></div>
         </div>
-        <div class="explain" id="explain"></div>
+        <div class="explain" id="explain" aria-live="polite"></div>
         <table class="hist">
           <thead><tr><th>volta</th><th>x</th><th>x % 2</th><th>linha</th><th>total</th></tr></thead>
           <tbody id="hist"></tbody>
         </table>
       </div>
     </div>
-  </section>
-
-  <div class="how px">
-    <b>Como funciona.</b> O progresso fica no arquivo <code>progress.json</code> do repositório. Cada missão concluída vira um commit com o código em <code>missions/</code>, então esta página e o histórico do GitHub contam sempre a mesma história.
   </div>
+
+  <!-- CONQUISTAS -->
+  <div class="view" id="view-conquistas">
+    <h1>Conquistas</h1>
+    <p class="lead">Cada medalha tem três níveis: bronze, prata e ouro. Elas sobem sozinhas conforme você pratica.</p>
+    <div class="medals" id="medals"></div>
+    <div class="mdetail px" id="mdetail" aria-live="polite"></div>
+  </div>
+
+  <!-- JORNADA -->
+  <div class="view" id="view-jornada">
+    <h1>Jornada</h1>
+    <p class="lead">Quanto tempo falta, no seu ritmo. Mova o controle para ver como o tempo de estudo por dia muda a previsão.</p>
+    <div class="slider">
+      <label for="perDay">Estudo por dia</label>
+      <input type="range" id="perDay" min="15" max="180" step="15" value="30">
+      <output id="perDayOut" for="perDay"></output>
+    </div>
+    <div class="big" id="big"></div>
+    <table class="jt" id="jt"></table>
+    <p class="note">As horas são uma estimativa média para alguém começando do zero, incluindo aula, atividades, prova e projetos. O seu tempo real vai variar, e eu ajusto a previsão conforme você avança. "Pronto para vaga júnior" significa ter terminado o rank Diamante, com projetos no GitHub.</p>
+  </div>
+  </main>
 </div>
+<nav class="bottomnav" id="bottomnav" aria-label="Principal"></nav>
 
 <script>
 const REPO = 'https://github.com/Jailsonlimma/dev-journey/blob/main/';
 const XP = 100;
+const ICON = {
+  passe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v10H4z"/><path d="M9 7v10M15 7v10"/></svg>',
+  aula:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/></svg>',
+  debug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg>',
+  conquistas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><path d="M8.5 13 7 21l5-3 5 3-1.5-8"/></svg>',
+  jornada:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>'
+};
+const VIEWS = [['passe','Passe'],['aula','Aula'],['debug','Debug'],['conquistas','Conquistas'],['jornada','Jornada']];
+
+/* hours = estimated focused hours for the whole rank */
 const TIERS = [
-  {id:'bronze', name:'Bronze', color:'var(--bronze)', title:'Fundamentos de lógica', equals:'Lê e prevê código simples', missions:[
-    {id:'B1', t:'Rastrear um loop', d:'Acompanhe uma variável em cada volta de um loop.', file:'missions/bronze/01-trace-a-loop.md', badge:'Leitor de Loop'},
-    {id:'B2', t:'O operador resto', d:'Use % para separar números pares e ímpares.', file:'missions/bronze/01-trace-a-loop.md'},
-    {id:'B3', t:'Meu primeiro for', d:'Mostre cada item de uma lista no Console.', file:'missions/bronze/03-first-loop.js', badge:'Primeiro Código'},
-    {id:'B4', t:'Filtrar com if', d:'Mostre só os números pares de uma lista.', file:'missions/bronze/04-print-evens.js'},
-    {id:'B5', t:'Acumular uma soma', d:'Some os pares numa caixa chamada total.', file:'missions/bronze/05-sum-evens.js', badge:'Acumulador'},
-    {id:'B6', t:'Virar função', d:'Coloque a soma dentro de sumEvens(lista) e devolva o total com return.', file:'missions/bronze/06-sum-evens-function.js', badge:'Criador de Funções'},
-    {id:'B7', t:'Contar coisas', d:'countOdds(lista) diz quantos números ímpares existem.'},
-    {id:'B8', t:'Achar o maior', d:'max(lista) funcionando até quando todos os números são negativos.'},
-    {id:'B9', t:'Trabalhar com texto', d:'Encontre a palavra mais longa de uma frase.'},
-    {id:'B10', t:'Carrinho de compras', d:'Some um carrinho e aplique desconto quando passar de 100.', boss:true}
+  {id:'bronze', name:'Bronze', color:'var(--bronze)', title:'Fundamentos de lógica', equals:'Lê e prevê código simples', hours:12, missions:[
+    {id:'B1', t:'Rastrear um loop', d:'Acompanhe uma variável em cada volta de um loop.', file:'missions/bronze/01-trace-a-loop.md', tags:['loop']},
+    {id:'B2', t:'O operador resto', d:'Use % para separar números pares e ímpares.', file:'missions/bronze/01-trace-a-loop.md', tags:['logica']},
+    {id:'B3', t:'Meu primeiro for', d:'Mostre cada item de uma lista no Console.', file:'missions/bronze/03-first-loop.js', tags:['loop']},
+    {id:'B4', t:'Filtrar com if', d:'Mostre só os números pares de uma lista.', file:'missions/bronze/04-print-evens.js', tags:['loop','if']},
+    {id:'B5', t:'Acumular uma soma', d:'Some os pares numa caixa chamada total.', file:'missions/bronze/05-sum-evens.js', tags:['loop','if']},
+    {id:'B6', t:'Virar função', d:'Coloque a soma dentro de sumEvens(lista) e devolva o total com return.', file:'missions/bronze/06-sum-evens-function.js', tags:['funcao','loop','if']},
+    {id:'B7', t:'Contar coisas', d:'countOdds(lista) diz quantos números ímpares existem.', tags:['funcao','loop','if']},
+    {id:'B8', t:'Achar o maior', d:'max(lista) funcionando até quando todos os números são negativos.', tags:['funcao','loop','if']},
+    {id:'B9', t:'Trabalhar com texto', d:'Encontre a palavra mais longa de uma frase.', tags:['funcao','texto','loop']},
+    {id:'B10', t:'Carrinho de compras', d:'Some um carrinho e aplique desconto quando passar de 100.', boss:true, tags:['funcao','loop','if','projeto']}
   ]},
-  {id:'silver', name:'Prata', color:'var(--silver)', title:'Funções e dados', equals:'Resolve exercícios de lógica sozinho', missions:[
-    {id:'S1', t:'Funções que chamam funções', d:'Quebre um problema em funções pequenas.'},
-    {id:'S2', t:'Objetos', d:'Descreva um produto com nome, preço e estoque.'},
-    {id:'S3', t:'Listas de objetos', d:'Some gastos por categoria.'},
-    {id:'S4', t:'map, filter e reduce', d:'Os mesmos loops, escritos do jeito moderno.'},
-    {id:'S5', t:'Debugging', d:'Ache e corrija bugs com o Console e breakpoints.'},
-    {id:'S6', t:'To-do no terminal', d:'Adicionar, listar, concluir e apagar tarefas.', boss:true}
+  {id:'silver', name:'Prata', color:'var(--silver)', title:'Funções e dados', equals:'Resolve exercícios de lógica sozinho', hours:30, missions:[
+    {id:'S1', t:'Funções que chamam funções', d:'Quebre um problema em funções pequenas.', tags:['funcao']},
+    {id:'S2', t:'Objetos', d:'Descreva um produto com nome, preço e estoque.', tags:['objeto']},
+    {id:'S3', t:'Listas de objetos', d:'Some gastos por categoria.', tags:['objeto','loop']},
+    {id:'S4', t:'map, filter e reduce', d:'Os mesmos loops, escritos do jeito moderno.', tags:['loop','funcao']},
+    {id:'S5', t:'Debugging', d:'Ache e corrija bugs com o Console e breakpoints.', tags:['debug']},
+    {id:'S6', t:'To-do no terminal', d:'Adicionar, listar, concluir e apagar tarefas.', boss:true, tags:['projeto','objeto','funcao']}
   ]},
-  {id:'gold', name:'Ouro', color:'var(--gold)', title:'Páginas interativas', equals:'Faz landing pages interativas (freelas simples)', missions:[
-    {id:'G1', t:'Contador de cliques', d:'Um botão que muda a página.'},
-    {id:'G2', t:'Formulários', d:'Ler o que a pessoa digita e mostrar erros.'},
-    {id:'G3', t:'To-do no navegador', d:'Seu app do terminal, agora com interface.'},
-    {id:'G4', t:'Salvar no navegador', d:'Guardar dados com localStorage.'},
-    {id:'G5', t:'Buscar uma API', d:'Mostrar dados ao vivo da internet.'},
-    {id:'G6', t:'App de clima ou filmes', d:'Um mini projeto front-end completo.', boss:true}
+  {id:'gold', name:'Ouro', color:'var(--gold)', title:'Páginas interativas', equals:'Faz landing pages interativas (freelas simples)', hours:50, missions:[
+    {id:'G1', t:'Contador de cliques', d:'Um botão que muda a página.', tags:['web']},
+    {id:'G2', t:'Formulários', d:'Ler o que a pessoa digita e mostrar erros.', tags:['web','if']},
+    {id:'G3', t:'To-do no navegador', d:'Seu app do terminal, agora com interface.', tags:['web','projeto']},
+    {id:'G4', t:'Salvar no navegador', d:'Guardar dados com localStorage.', tags:['web']},
+    {id:'G5', t:'Buscar uma API', d:'Mostrar dados ao vivo da internet.', tags:['web','api']},
+    {id:'G6', t:'App de clima ou filmes', d:'Um mini projeto front-end completo.', boss:true, tags:['web','api','projeto']}
   ]},
-  {id:'platinum', name:'Platina', color:'var(--platinum)', title:'Projetos e Git', equals:'Tem portfólio para mostrar', missions:[
-    {id:'P1', t:'Git na prática', d:'commit, push, branches e pull requests.'},
-    {id:'P2', t:'Um framework', d:'Refazer um projeto com React.'},
-    {id:'P3', t:'Deploy', d:'Colocar um projeto no ar com link de verdade.'},
-    {id:'P4', t:'Site de portfólio', d:'Seus projetos em um só lugar.', boss:true}
+  {id:'platinum', name:'Platina', color:'var(--platinum)', title:'Projetos e Git', equals:'Tem portfólio para mostrar', hours:60, missions:[
+    {id:'P1', t:'Git na prática', d:'commit, push, branches e pull requests.', tags:['git']},
+    {id:'P2', t:'Um framework', d:'Refazer um projeto com React.', tags:['web','projeto']},
+    {id:'P3', t:'Deploy', d:'Colocar um projeto no ar com link de verdade.', tags:['git','web']},
+    {id:'P4', t:'Site de portfólio', d:'Seus projetos em um só lugar.', boss:true, tags:['web','projeto','git']}
   ]},
-  {id:'diamond', name:'Diamante', color:'var(--diamond)', title:'Back-end e bancos', equals:'Candidato a vaga júnior', missions:[
-    {id:'D1', t:'Node.js', d:'Rodar JavaScript fora do navegador.'},
-    {id:'D2', t:'Sua própria API', d:'Criar rotas que devolvem JSON.'},
-    {id:'D3', t:'Banco de dados', d:'Salvar e consultar dados com SQL.'},
-    {id:'D4', t:'Login seguro', d:'Usuários, senhas e sessões do jeito certo.'},
-    {id:'D5', t:'API com login', d:'Um back-end completo para um app real.', boss:true}
+  {id:'diamond', name:'Diamante', color:'var(--diamond)', title:'Back-end e bancos', equals:'Candidato a vaga júnior', hours:90, missions:[
+    {id:'D1', t:'Node.js', d:'Rodar JavaScript fora do navegador.', tags:['backend']},
+    {id:'D2', t:'Sua própria API', d:'Criar rotas que devolvem JSON.', tags:['backend','api']},
+    {id:'D3', t:'Banco de dados', d:'Salvar e consultar dados com SQL.', tags:['backend']},
+    {id:'D4', t:'Login seguro', d:'Usuários, senhas e sessões do jeito certo.', tags:['backend']},
+    {id:'D5', t:'API com login', d:'Um back-end completo para um app real.', boss:true, tags:['backend','api','projeto']}
   ]},
-  {id:'master', name:'Mestre', color:'var(--master)', title:'Full stack', equals:'Dev júnior contratável', missions:[
-    {id:'M1', t:'App full stack', d:'Front-end, API e banco funcionando juntos.'},
-    {id:'M2', t:'Testes', d:'Provar automaticamente que o código funciona.'},
-    {id:'M3', t:'Refazer o Dev Journey', d:'Esta página, agora com seu próprio back-end.', boss:true}
+  {id:'master', name:'Mestre', color:'var(--master)', title:'Full stack', equals:'Dev júnior contratável', hours:70, missions:[
+    {id:'M1', t:'App full stack', d:'Front-end, API e banco funcionando juntos.', tags:['web','backend','projeto']},
+    {id:'M2', t:'Testes', d:'Provar automaticamente que o código funciona.', tags:['debug']},
+    {id:'M3', t:'Refazer o Dev Journey', d:'Esta página, agora com seu próprio back-end.', boss:true, tags:['web','backend','projeto']}
   ]}
 ];
-const RANK_REWARD = {bronze:'Rank Prata', silver:'Selo JavaScript', gold:'Selo Front-end', platinum:'Selo Git e GitHub', diamond:'Selo Back-end', master:'Selo Full Stack'};
-const FALLBACK = {updated:'2026-12-06', completed:['B1','B2','B3','B4','B5']};
+/* minutes per mission: rank hours spread over missions, boss counts double */
+TIERS.forEach(t=>{const w=t.missions.reduce((n,m)=>n+(m.boss?2:1),0); t.missions.forEach(m=>m.min=Math.round(t.hours*60/w*(m.boss?2:1)/5)*5);});
+const ALL = TIERS.flatMap(t=>t.missions.map(m=>({...m,tier:t})));
+const fmtMin = m => m<60 ? `~${m} min` : `~${(m/60).toFixed(m%60?1:0).replace('.',',')} h`;
+
+/* ---------- Lessons (written as you reach them) ---------- */
+const LESSONS = {
+  B6:{
+    explain:`
+<p>Até agora seu código rodava solto no Console. Uma <b>função</b> é um pedaço de código com nome, que você pode usar quantas vezes quiser. Pense numa máquina: você entrega algo, ela trabalha e devolve um resultado.</p>
+<pre class="code"><span class="k">function</span> <span class="f">dobro</span>(n) {
+  <span class="k">return</span> n * <span class="num">2</span>;
+}
+
+console.log(<span class="f">dobro</span>(<span class="num">4</span>)); <span class="c">// 8</span></pre>
+<h3>As quatro peças</h3>
+<ul>
+<li><code>function</code> avisa que você está criando uma função.</li>
+<li><code>dobro</code> é o nome. É com ele que você chama a função depois.</li>
+<li><code>n</code> é o <b>parâmetro</b>: uma caixa que recebe o valor de fora. Em <code>dobro(4)</code>, a caixa <code>n</code> vale 4.</li>
+<li><code>return</code> <b>entrega</b> o resultado para quem chamou e encerra a função.</li>
+</ul>
+<h3>return não é console.log</h3>
+<p><code>console.log</code> só <b>mostra</b> um valor na tela. <code>return</code> <b>entrega</b> o valor, e quem chamou pode guardar e usar:</p>
+<pre class="code"><span class="k">const</span> r = <span class="f">dobro</span>(<span class="num">4</span>) + <span class="num">1</span>; <span class="c">// 9</span></pre>
+<p>Se a função só usasse <code>console.log</code> por dentro, ela mostraria 8, mas devolveria <code>undefined</code> (nada), e <code>r</code> não teria um número.</p>
+<h3>Sua missão</h3>
+<p>Pegue o código da B5, que somou 14, e coloque dentro de <code>function sumEvens(lista) { ... }</code>. Duas mudanças: a lista passa a chegar pelo parâmetro, e no final você usa <code>return total</code>.</p>
+<div class="callout">Quer ver uma função somando os pares passo a passo? Abra a aba <a href="#debug/sumEvens">Debug com o programa sumEvens</a>.</div>`,
+    activities:[
+      {q:'O que <code>dobro(5)</code> devolve?', code:'function dobro(n) {\n  return n * 2;\n}', type:'input', a:'10', hint:'A caixa n recebe 5. A função faz n * 2.'},
+      {q:'Qual linha faz a função <b>entregar</b> o resultado para quem chamou?', type:'choice', o:['console.log(total)','return total','let total = 0'], a:1, hint:'console.log só mostra. Qual palavra entrega?'},
+      {q:'Quanto vale <code>soma(2, 3) + 1</code>?', code:'function soma(a, b) {\n  return a + b;\n}', type:'input', a:'6', hint:'Primeiro a função devolve 2 + 3. Depois some 1.'},
+      {q:'Quanto vale <code>r</code>?', code:'function f(x) {\n  console.log(x * 2);\n}\nconst r = f(3);', type:'choice', o:['6','undefined','3'], a:1, hint:'A função mostra 6 na tela, mas não tem return. O que ela devolve?'},
+      {q:'Escreva <code>sumEvens</code> no Console do navegador (F12). Que números aparecem para cada lista?', type:'multi', fields:['sumEvens([3, 4, 7, 10])','sumEvens([1, 3, 5])','sumEvens([2, 2, 5])'], a:['14','0','4'], hint:'Se algum número não bater, confira se o return está fora do for.'}
+    ],
+    exam:{pass:4, q:[
+      {q:'O que aparece no Console?', code:'function triplo(n) {\n  return n * 3;\n}\nconsole.log(triplo(4));', type:'input', a:'12'},
+      {q:'O que o <code>return</code> faz?', type:'choice', o:['Mostra o valor no Console','Entrega o valor para quem chamou a função','Cria uma variável nova'], a:1},
+      {q:'O que <code>f([1, 2, 3])</code> devolve?', code:'function f(lista) {\n  let t = 0;\n  for (const x of lista) {\n    t += x;\n  }\n  return t;\n}', type:'input', a:'6'},
+      {q:'O que <code>g(7)</code> devolve?', code:"function g(n) {\n  if (n % 2 === 0) {\n    return 'par';\n  }\n  return 'ímpar';\n}", type:'choice', o:["'par'","'ímpar'",'undefined'], a:1},
+      {q:'Usando a sua <code>sumEvens</code>, quanto dá <code>sumEvens([6, 1, 2])</code>?', type:'input', a:'8'}
+    ]}
+  }
+};
+
+/* ---------- Medals (Pokémon GO style tiers) ---------- */
+const MEDALS = [
+  {id:'loop', n:'Loops', d:'Missões com loops', tiers:[1,5,15], icon:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M20 4v5h-5M4 20v-5h5"/>', count:s=>s.tag('loop')},
+  {id:'if', n:'Decisões', d:'Missões com if', tiers:[1,5,15], icon:'<path d="M12 3v6M12 9l-6 6M12 9l6 6M6 15v6M18 15v6"/>', count:s=>s.tag('if')},
+  {id:'funcao', n:'Funções', d:'Missões com funções', tiers:[1,5,15], icon:'<path d="M9 4c-3 0-3 3-3 8s0 8-3 8M15 4c3 0 3 3 3 8s0 8 3 8"/>', count:s=>s.tag('funcao')},
+  {id:'debug', n:'Caçador de bugs', d:'Bugs que você mesmo corrigiu', tiers:[3,10,30], icon:'<ellipse cx="12" cy="13" rx="5" ry="6"/><path d="M12 7V4M7 10 4 8M17 10l3-2M7 15H3M17 15h4M8 19l-2 2M16 19l2 2"/>', count:s=>s.bugs},
+  {id:'prova', n:'Aprovado', d:'Provas aprovadas', tiers:[1,5,20], icon:'<path d="M6 3h12v18H6z"/><path d="M9 12l2 2 4-4"/>', count:s=>s.exams},
+  {id:'dias', n:'Constância', d:'Dias em que você estudou', tiers:[5,30,100], icon:'<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>', count:s=>s.days},
+  {id:'missoes', n:'Missões', d:'Missões concluídas', tiers:[5,15,34], icon:'<path d="M5 21V4h10l-1 4 5 1-1 5H5"/>', count:s=>s.done},
+  {id:'texto', n:'Textos', d:'Missões com strings', tiers:[1,3,8], icon:'<path d="M5 6h14M12 6v13M8 19h8"/>', count:s=>s.tag('texto')},
+  {id:'objeto', n:'Objetos', d:'Missões com objetos', tiers:[1,4,10], icon:'<path d="M8 4c-3 0-2 4-2 6s-2 2-2 2 2 0 2 2-1 6 2 6M16 4c3 0 2 4 2 6s2 2 2 2-2 0-2 2 1 6-2 6"/>', count:s=>s.tag('objeto')},
+  {id:'web', n:'Front-end', d:'Missões de páginas web', tiers:[1,5,10], icon:'<path d="M3 5h18v14H3zM3 9h18"/>', count:s=>s.tag('web')},
+  {id:'backend', n:'Back-end', d:'Missões de servidor', tiers:[1,4,8], icon:'<path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M8 7h.01M8 17h.01"/>', count:s=>s.tag('backend')},
+  {id:'projeto', n:'Construtor', d:'Projetos chefão concluídos', tiers:[1,3,6], icon:'<path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-6h4v6"/>', count:s=>s.tag('projeto')}
+];
+const TIER_NAMES = ['Nenhum','Bronze','Prata','Ouro'];
+const TIER_COLORS = ['var(--faint)','var(--bronze)','var(--silver)','var(--gold)'];
+
+/* ---------- State ---------- */
+const FALLBACK = {updated:'2026-12-06', completed:['B1','B2','B3','B4','B5'], bugsFixed:4, studyDays:['2026-11-25','2026-11-26','2026-11-27','2026-12-06']};
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let P, done, season = null, picked = null;
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('dj:'+k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem('dj:'+k, JSON.stringify(v)); }catch(e){} }
+};
+let P, done, season = null;
+
+function tierState(){
+  const st = TIERS.map(t=>{const n=t.missions.filter(m=>done.has(m.id)).length; return {t,n,total:t.missions.length,cleared:n===t.missions.length}});
+  let ci = st.findIndex(x=>!x.cleared); if(ci<0) ci = TIERS.length-1;
+  return {st, ci};
+}
+function currentMission(){ return ALL.find(m=>!done.has(m.id)) || ALL[ALL.length-1]; }
+function missionStatus(m){
+  if(done.has(m.id)) return 'done';
+  return m.id === currentMission().id ? 'now' : 'locked';
+}
+
+/* ---------- Router ---------- */
+function renderNav(active){
+  const links = VIEWS.map(([id,label])=>`<a href="#${id}" ${id===active?'aria-current="page"':''}>${ICON[id]}<span>${label}</span></a>`).join('');
+  document.getElementById('nav').innerHTML = links;
+  document.getElementById('bottomnav').innerHTML = links;
+}
+function route(){
+  const [view, arg] = (location.hash.slice(1) || 'passe').split('/');
+  const v = VIEWS.some(x=>x[0]===view) ? view : 'passe';
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id==='view-'+v));
+  renderNav(v);
+  if(v==='aula') renderLesson(arg || currentMission().id);
+  if(v==='debug'){ if(arg && PRESETS[arg]) { document.getElementById('preset').value = arg; } loadPreset(); }
+  if(v==='conquistas') renderMedals();
+  if(v==='jornada') renderJourney();
+  if(v==='passe') renderPass(true);
+  window.scrollTo(0,0);
+}
 
 /* ---------- Pixel town ---------- */
 function drawTown(lit){
   const svg = document.getElementById('town');
   const r = (x,y,w,h,f,extra='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
-  let s = '';
-  s += r(0,-30,192,30,'#081230') + r(0,0,192,30,'#0A1533') + r(0,30,192,22,'#0E1D47') + r(0,52,192,32,'#132659');
-  const stars = [[120,-22],[134,-12],[150,-26],[163,-16],[178,-24],[188,-8],[110,-6],[96,-18],[8,6],[22,14],[37,4],[51,11],[66,7],[83,3],[97,12],[118,5],[131,15],[148,8],[171,18],[183,6],[14,24],[60,20],[104,22],[140,25],[176,28]];
-  stars.forEach(([x,y],i)=> s += r(x,y,1,1, i%3 ? '#8EC9FF' : '#EAF2FF', i%4===0?'class="twinkle"':''));
+  let s = r(0,-30,192,30,'#081230') + r(0,0,192,30,'#0A1533') + r(0,30,192,22,'#0E1D47') + r(0,52,192,32,'#132659');
+  [[120,-22],[134,-12],[150,-26],[163,-16],[178,-24],[188,-8],[110,-6],[96,-18],[8,6],[22,14],[37,4],[51,11],[66,7],[83,3],[97,12],[118,5],[131,15],[148,8],[171,18],[183,6],[14,24],[60,20],[104,22],[140,25],[176,28]]
+    .forEach(([x,y],i)=> s += r(x,y,1,1, i%3 ? '#8EC9FF' : '#EAF2FF', i%4===0?'class="twinkle"':''));
   s += r(160,8,8,8,'#CFE6FF') + r(158,10,12,4,'#CFE6FF') + r(162,6,4,12,'#CFE6FF') + r(163,9,3,2,'#A9C9F0');
-  [[0,40,26,16],[18,34,22,22],[52,38,20,18],[88,30,24,26],[140,32,26,24],[168,38,24,18]].forEach(([x,y,w,h])=>{
-    s += r(x+3,y,w-6,h,'#10285C') + r(x,y+3,w,h-3,'#10285C');
-  });
-  const houses = [
-    {x:8,y:40,w:30,h:26,c:'#24407E',cols:3,rows:2},
-    {x:42,y:30,w:26,h:36,c:'#1E3870',cols:2,rows:3},
-    {x:72,y:44,w:24,h:22,c:'#2A4A8C',cols:3,rows:2},
-    {x:112,y:36,w:30,h:30,c:'#1E3870',cols:3,rows:3},
-    {x:146,y:46,w:34,h:20,c:'#24407E',cols:4,rows:2}
-  ];
+  [[0,40,26,16],[18,34,22,22],[52,38,20,18],[88,30,24,26],[140,32,26,24],[168,38,24,18]].forEach(([x,y,w,h])=>{ s += r(x+3,y,w-6,h,'#10285C') + r(x,y+3,w,h-3,'#10285C'); });
+  const houses = [{x:8,y:40,w:30,h:26,c:'#24407E',cols:3,rows:2},{x:42,y:30,w:26,h:36,c:'#1E3870',cols:2,rows:3},{x:72,y:44,w:24,h:22,c:'#2A4A8C',cols:3,rows:2},{x:112,y:36,w:30,h:30,c:'#1E3870',cols:3,rows:3},{x:146,y:46,w:34,h:20,c:'#24407E',cols:4,rows:2}];
   const wins = [];
   houses.forEach(h=>{
     s += r(h.x-2,h.y-3,h.w+4,3,'#152B5E') + r(h.x+2,h.y-6,h.w-4,3,'#152B5E') + r(h.x+6,h.y-9,h.w-12,3,'#152B5E');
     s += r(h.x,h.y,h.w,h.h,h.c) + r(h.x,h.y,2,h.h,'#2F55A0');
     for(let row=0; row<h.rows; row++) for(let col=0; col<h.cols; col++) wins.push([h.x+4+col*7, h.y+5+row*7]);
   });
-  const total = TIERS.reduce((n,t)=>n+t.missions.length,0);
-  wins.slice(0,total).forEach(([x,y],i)=>{
+  wins.slice(0,ALL.length).forEach(([x,y],i)=>{
     const on = i < lit;
     s += `<rect class="win${on?' lit':''}" style="--d:${i*70}ms" x="${x}" y="${y}" width="3" height="3" fill="${on?'#FFC857':'#0B1631'}"/>`;
     if(on) s += r(x,y,3,1,'#FFE3A1');
   });
   s += r(0,66,192,18,'#0B1A3A') + r(0,72,192,5,'#162a55') + r(0,62,192,1,'#2B4C93');
   for(let x=2;x<192;x+=8) s += r(x,60,1,6,'#2B4C93');
-  s += `<polygon points="99,35 104,35 118,66 85,66" fill="#FFC857" opacity=".08"/>`;
-  s += r(86,66,32,2,'#FFC857','opacity=".35"') + r(90,68,24,2,'#FFC857','opacity=".2"');
+  s += `<polygon points="99,35 104,35 118,66 85,66" fill="#FFC857" opacity=".08"/>` + r(86,66,32,2,'#FFC857','opacity=".35"') + r(90,68,24,2,'#FFC857','opacity=".2"');
   s += r(101,34,2,32,'#1A2B4F') + r(97,32,9,2,'#1A2B4F') + r(98,34,6,1,'#FFC857');
-  [[4,62,10,4],[30,63,8,3],[60,62,12,4],[124,63,10,3],[150,62,14,4],[178,63,10,3]].forEach(([x,y,w,h])=>{
-    s += r(x,y,w,h,'#1F6B52') + r(x+2,y-2,w-4,2,'#2E9E68');
-  });
-  svg.innerHTML = `<style>
-    .win.lit{animation:on .5s steps(2) both;animation-delay:var(--d)}
-    @keyframes on{from{fill:#0B1631}to{fill:#FFC857}}
-    .twinkle{animation:tw 3s steps(2) infinite}
-    @keyframes tw{50%{opacity:.2}}
-    @media (prefers-reduced-motion:reduce){.win.lit,.twinkle{animation:none}}
-  </style>` + s;
+  [[4,62,10,4],[30,63,8,3],[60,62,12,4],[124,63,10,3],[150,62,14,4],[178,63,10,3]].forEach(([x,y,w,h])=>{ s += r(x,y,w,h,'#1F6B52') + r(x+2,y-2,w-4,2,'#2E9E68'); });
+  svg.innerHTML = `<style>.win.lit{animation:on .5s steps(2) both;animation-delay:var(--d)}@keyframes on{from{fill:#0B1631}to{fill:#FFC857}}.twinkle{animation:tw 3s steps(2) infinite}@keyframes tw{50%{opacity:.2}}@media (prefers-reduced-motion:reduce){.win.lit,.twinkle{animation:none}}</style>` + s;
 }
 
-/* ---------- State ---------- */
-function stateOf(){
-  const st = TIERS.map(t=>{const n=t.missions.filter(m=>done.has(m.id)).length; return {t,n,total:t.missions.length,cleared:n===t.missions.length}});
-  let ci = st.findIndex(x=>!x.cleared); if(ci<0) ci = TIERS.length-1;
-  return {st, ci};
-}
-
+/* ---------- Passe ---------- */
 function renderTop(){
-  const {st, ci} = stateOf(), cur = st[ci];
-  const nextM = cur.t.missions.find(m=>!done.has(m.id));
-  document.getElementById('updated').textContent = P.updated ? 'Atualizado em ' + P.updated.split('-').reverse().join('/') : '';
+  const {st, ci} = tierState(), cur = st[ci];
   document.getElementById('hud').innerHTML = `
     <div class="hud-top"><div class="gem" style="background:${cur.t.color}"></div>
       <div class="rank">${esc(cur.t.name)}<small>${esc(cur.t.title)}</small></div></div>
-    <div class="blocks" aria-hidden="true">${cur.t.missions.map(m=>`<i class="${done.has(m.id)?'on':''}"></i>`).join('')}</div>
     <div class="hud-meta"><span>${cur.n} de ${cur.total} missões</span><span><b>${done.size*XP} XP</b></span></div>
     <div class="equals">Equivale a: ${esc(cur.t.equals)}</div>`;
-  const total = TIERS.reduce((n,t)=>n+t.missions.length,0);
-  document.getElementById('caption').textContent = `${done.size} de ${total} janelas acesas. Cada missão concluída acende uma.`;
-  document.getElementById('next').innerHTML = nextM ? `
-    <span class="lampdot" aria-hidden="true"></span>
-    <div class="what"><div class="k">Próxima missão</div><div class="t">${esc(nextM.t)}</div><div class="d">${esc(nextM.d)}</div></div>
-    <button class="btn" id="goNext">Ver missão</button>` : `<div class="what"><div class="t">Jornada completa.</div></div>`;
-  const go = document.getElementById('goNext');
-  if(go) go.onclick = ()=>{ season = ci; picked = nextM.id; renderPass(true); document.getElementById('pass-title').scrollIntoView({behavior:'smooth'}); };
+  document.getElementById('caption').textContent = `${done.size} de ${ALL.length} janelas acesas. Cada missão concluída acende uma.`;
 }
-
-function renderPass(scrollToPick){
-  const {st, ci} = stateOf();
+function renderPass(scroll){
+  const {st, ci} = tierState();
   if(season===null) season = ci;
   const sel = st[season];
-  const firstOpen = sel.t.missions.findIndex(m=>!done.has(m.id));
-  if(!picked || !sel.t.missions.some(m=>m.id===picked)) picked = sel.t.missions[firstOpen<0?sel.t.missions.length-1:firstOpen].id;
-
   document.getElementById('tabs').innerHTML = st.map((x,i)=>`
-    <button class="tab ${!x.cleared && i!==ci ? 'locked':''}" role="tab" aria-selected="${i===season}" data-i="${i}">
-      <span class="sw" style="background:${x.t.color}"></span>${esc(x.t.name)}${x.cleared?' ✓':''}</button>`).join('');
-  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{season=+b.dataset.i; picked=null; renderPass(true)});
-
-  const isCurrentSeason = season===ci;
-  document.getElementById('track').innerHTML = sel.t.missions.map((m,k)=>{
-    const isDone = done.has(m.id);
-    const isNow = !isDone && isCurrentSeason && k===firstOpen;
-    const cls = isDone ? 'done' : isNow ? 'now' : 'locked';
-    const status = isDone ? 'Concluída' : isNow ? 'Agora' : 'Bloqueada';
-    const prevDone = k===0 ? true : done.has(sel.t.missions[k-1].id);
-    const nodeCls = isDone ? 'fill' : (prevDone && isNow ? 'half cur' : '');
-    let reward, rcls;
-    if(m.boss){ reward = RANK_REWARD[sel.t.id]; rcls = 'rankico'; }
-    else if(m.badge){ reward = 'Selo ' + m.badge; rcls = 'badgeico'; }
-    else { reward = '+100 XP'; rcls = 'coin'; }
-    const rStyle = m.boss ? `style="background:${TIERS[Math.min(season+1,TIERS.length-1)].color}"` : '';
-    return `<div class="col">
-      <button class="card ${cls} ${m.id===picked?'sel':''}" data-id="${m.id}" aria-label="${esc(m.t)}, ${status}">
-        <span class="id">${esc(m.id)}</span>
-        ${m.boss?'<span class="boss">Chefão</span>':''}
-        <span class="ct">${esc(m.t)}</span>
-        <span class="st">${status}</span>
-      </button>
-      <div class="node ${nodeCls}"><span class="lvl">${k+1}</span></div>
-      <div class="reward ${isDone?'got':''}"><span class="ico ${rcls}" ${rStyle}></span><span class="rt">${esc(reward)}</span></div>
-    </div>`;
+    <button class="tab" role="tab" aria-selected="${i===season}" data-i="${i}"><span class="sw" style="background:${x.t.color}"></span>${esc(x.t.name)}${x.cleared?' ✓':''}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{season=+b.dataset.i; renderPass(true)});
+  document.getElementById('cards').innerHTML = sel.t.missions.map(m=>{
+    const s = missionStatus(m);
+    const label = s==='done' ? 'Concluída' : s==='now' ? 'Começar aula' : 'Bloqueada';
+    const tag = s==='locked' ? 'button' : 'a';
+    const href = s==='locked' ? '' : `href="#aula/${m.id}"`;
+    return `<${tag} class="mcard ${s}" ${href} data-id="${m.id}" ${s==='locked'?'disabled':''}>
+      <span class="row"><b>${esc(m.id)}</b><span>${fmtMin(m.min)}</span></span>
+      ${m.boss?'<span class="boss">Chefão</span>':''}
+      <span class="ct">${esc(m.t)}</span>
+      <span class="st">${label}</span></${tag}>`;
   }).join('');
-  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{picked=c.dataset.id; renderPass(false)});
+  const pct = Math.round(sel.n/sel.total*100);
+  document.getElementById('pfill').style.width = pct+'%';
+  document.getElementById('ptext').textContent = pct+'%';
+  document.getElementById('pbar').setAttribute('aria-valuenow', pct);
+  document.getElementById('pbar').classList.toggle('low', pct < 12);
+  document.getElementById('pbar').setAttribute('aria-label', `Progresso da temporada ${sel.t.name}`);
+  const left = sel.t.missions.filter(m=>!done.has(m.id)).reduce((n,m)=>n+m.min,0);
+  document.getElementById('pmeta').innerHTML = `<span>${sel.n} de ${sel.total} missões</span><span>${left?`Faltam ${fmtMin(left)} de estudo`:'Temporada concluída'}</span>`;
+  if(scroll){
+    const target = document.querySelector('.mcard.now') || document.querySelector('.mcard');
+    const box = document.getElementById('cards');
+    if(target) box.scrollTo({left: Math.max(0, target.offsetLeft - box.offsetLeft - 28)});
+  }
+}
+document.getElementById('prev').onclick = ()=>{const b=document.getElementById('cards'); b.scrollBy({left:-b.clientWidth*.8,behavior:'smooth'})};
+document.getElementById('fwd').onclick = ()=>{const b=document.getElementById('cards'); b.scrollBy({left:b.clientWidth*.8,behavior:'smooth'})};
 
-  const m = sel.t.missions.find(x=>x.id===picked);
-  const isDone = done.has(m.id);
-  const k = sel.t.missions.indexOf(m);
-  const isNow = !isDone && isCurrentSeason && k===firstOpen;
-  const tag = isDone ? '<span class="tag ok">Concluída · +100 XP</span>' : isNow ? '<span class="tag">É a sua missão de agora</span>' : '<span class="tag" style="color:var(--faint)">Bloqueada até concluir as anteriores</span>';
-  const link = m.file && (isDone||isNow) ? `<a class="btn ghost" href="${REPO+m.file}" target="_blank" rel="noopener">Ver código no GitHub</a>` : '';
-  document.getElementById('detail').innerHTML = `
-    <div><div>${tag}</div><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p></div>
-    <div class="actions">${link}</div>`;
+/* ---------- Aula ---------- */
+let lessonStep = {};
+function qHTML(item, i, prefix){
+  const code = item.code ? `<pre class="code">${esc(item.code)}</pre>` : '';
+  let ans = '';
+  if(item.type==='input') ans = `<div class="answer"><input class="field" id="${prefix}${i}" aria-label="Sua resposta" autocomplete="off"></div>`;
+  if(item.type==='choice') ans = `<div class="opts" role="radiogroup">${item.o.map((o,k)=>`<label class="opt"><input type="radio" name="${prefix}${i}" value="${k}"><code style="color:var(--text)">${esc(o)}</code></label>`).join('')}</div>`;
+  if(item.type==='multi') ans = item.fields.map((f,k)=>`<div class="answer"><code>${esc(f)}</code><input class="field" id="${prefix}${i}_${k}" aria-label="Resultado de ${esc(f)}" autocomplete="off"></div>`).join('');
+  return `<div class="q"><div class="qt">${i+1}. ${item.q}</div>${code}${ans}<div class="answer"><span class="fb" id="${prefix}fb${i}" aria-live="polite"></span></div><div class="hint" id="${prefix}h${i}" hidden></div></div>`;
+}
+function readAnswer(item,i,prefix){
+  if(item.type==='input') return document.getElementById(prefix+i).value.trim().replace(/^['"]|['"]$/g,'');
+  if(item.type==='choice'){ const c = document.querySelector(`input[name="${prefix}${i}"]:checked`); return c ? +c.value : null; }
+  if(item.type==='multi') return item.fields.map((_,k)=>document.getElementById(`${prefix}${i}_${k}`).value.trim());
+}
+function isRight(item,v){
+  if(item.type==='multi') return v.every((x,k)=>x===item.a[k]);
+  return v!==null && v!=='' && String(v)===String(item.a);
+}
+function isEmpty(item,v){ return item.type==='multi' ? v.some(x=>x==='') : (v===null || v===''); }
 
-  if(scrollToPick){
-    const card = document.querySelector(`.card[data-id="${picked}"]`);
-    const track = document.getElementById('track');
-    if(card) track.scrollTo({left: card.parentElement.offsetLeft - 20, behavior:'smooth'});
+function renderLesson(id){
+  const m = ALL.find(x=>x.id===id) || currentMission();
+  const s = missionStatus(m);
+  const L = LESSONS[m.id];
+  const el = document.getElementById('view-aula');
+  const head = `<div class="lesson-head"><div><h1>${esc(m.id)} · ${esc(m.t)}</h1>
+    <div class="meta"><span>${esc(m.tier.name)} · ${esc(m.tier.title)}</span><span>Tempo estimado: ${fmtMin(m.min)}</span><span>${s==='done'?'Concluída':s==='now'?'Missão de agora':'Bloqueada'}</span></div></div>
+    ${m.file && s!=='locked' ? `<a class="btn ghost" href="${REPO+m.file}" target="_blank" rel="noopener">Ver código no GitHub</a>`:''}</div>`;
+  if(!L){
+    const msg = s==='done'
+      ? `<h3>Missão concluída antes das aulas existirem</h3><p>O que você aprendeu aqui está registrado no código do GitHub.</p>`
+      : s==='locked'
+      ? `<h3>Esta aula ainda está trancada</h3><p>Ela abre quando você chegar nesta missão. Eu monto cada aula com base no que você acertou e errou nas anteriores.</p>`
+      : `<h3>Aula em preparação</h3><p>Me avise que chegou aqui e eu escrevo a aula com base no seu progresso.</p>`;
+    el.innerHTML = head + `<div class="pane px empty">${msg}<p style="margin-top:16px"><a class="btn" href="#aula/${currentMission().id}">Ir para a missão de agora</a></p></div>`;
+    return;
+  }
+  const actDone = store.get(m.id+':act') === true;
+  const exam = store.get(m.id+':exam');
+  const step = lessonStep[m.id] || (actDone ? (exam && exam.pass ? 3 : 3) : 1);
+  lessonStep[m.id] = step;
+  const tabs = [['Explicação',1,true],['Atividades',2,true],['Prova',3,actDone]];
+  el.innerHTML = head + `
+    <div class="steps" role="tablist">${tabs.map(([n,k,en])=>{
+      const ok = (k===2&&actDone)||(k===3&&exam&&exam.pass)||(k===1&&actDone);
+      return `<button role="tab" data-k="${k}" aria-selected="${step===k}" class="${ok?'ok':''}" ${en?'':'disabled title="Termine as atividades para liberar a prova"'}><span class="n">${ok?'✓':k}</span>${n}</button>`;}).join('')}</div>
+    <div class="pane px" id="lpane"></div>`;
+  el.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{lessonStep[m.id]=+b.dataset.k; renderLesson(m.id)});
+  const pane = document.getElementById('lpane');
+
+  if(step===1){
+    pane.innerHTML = `<div class="prose">${L.explain}</div><p style="margin-top:24px"><button class="btn" id="toAct">Ir para as atividades</button></p>`;
+    document.getElementById('toAct').onclick = ()=>{lessonStep[m.id]=2; renderLesson(m.id)};
+  }
+  if(step===2){
+    pane.innerHTML = `<p class="lead" style="margin-top:0">Treino sem nota. Erre à vontade: cada resposta errada mostra uma pista.</p>
+      ${L.activities.map((a,i)=>qHTML(a,i,'a')).join('')}
+      <p style="margin-top:20px"><button class="btn" id="checkAct">Conferir respostas</button></p><div id="actRes"></div>`;
+    document.getElementById('checkAct').onclick = ()=>{
+      let right = 0;
+      L.activities.forEach((a,i)=>{
+        const v = readAnswer(a,i,'a'), fb = document.getElementById('afb'+i), h = document.getElementById('ah'+i);
+        if(isEmpty(a,v)){ fb.textContent='Responda esta antes de conferir.'; fb.className='fb no'; h.hidden=true; return; }
+        const ok = isRight(a,v); if(ok) right++;
+        fb.textContent = ok ? 'Certo.' : 'Ainda não.'; fb.className = 'fb '+(ok?'ok':'no');
+        h.hidden = ok; h.textContent = ok ? '' : 'Pista: '+a.hint;
+      });
+      const all = right===L.activities.length;
+      if(all) store.set(m.id+':act', true);
+      document.getElementById('actRes').innerHTML = all
+        ? `<div class="result pass"><h3>Atividades completas</h3><p>A prova está liberada. Você precisa acertar ${L.exam.pass} de ${L.exam.q.length}.</p><p style="margin-top:12px"><button class="btn" id="toExam">Fazer a prova</button></p></div>`
+        : `<div class="result fail"><h3>${right} de ${L.activities.length} certas</h3><p>Leia as pistas, corrija e confira de novo.</p></div>`;
+      const te = document.getElementById('toExam'); if(te) te.onclick = ()=>{lessonStep[m.id]=3; renderLesson(m.id)};
+    };
+  }
+  if(step===3){
+    if(exam && exam.pass){
+      pane.innerHTML = `<div class="result pass" style="margin-top:0"><h3>Prova aprovada: ${exam.score} de ${L.exam.q.length}</h3>
+        <p>Agora me mande o código da sua <code>sumEvens</code> no chat. Eu confiro, salvo no GitHub e a próxima janela da cidade acende.</p>
+        <p style="margin-top:12px"><button class="btn ghost" id="retake">Refazer a prova</button></p></div>`;
+      document.getElementById('retake').onclick = ()=>{store.set(m.id+':exam', null); renderLesson(m.id)};
+      return;
+    }
+    pane.innerHTML = `<p class="lead" style="margin-top:0">Sem pistas agora. Para passar: ${L.exam.pass} de ${L.exam.q.length} certas. Pode usar o Console para testar.</p>
+      ${L.exam.q.map((a,i)=>qHTML(a,i,'e')).join('')}
+      <p style="margin-top:20px"><button class="btn" id="sendExam">Entregar prova</button></p><div id="examRes"></div>`;
+    document.getElementById('sendExam').onclick = ()=>{
+      const vals = L.exam.q.map((a,i)=>readAnswer(a,i,'e'));
+      const missing = vals.findIndex((v,i)=>isEmpty(L.exam.q[i],v));
+      if(missing>=0){ document.getElementById('examRes').innerHTML = `<div class="result fail"><h3>Falta responder a questão ${missing+1}</h3><p>Responda todas antes de entregar.</p></div>`; return; }
+      let score = 0;
+      L.exam.q.forEach((a,i)=>{ const ok = isRight(a,vals[i]); if(ok) score++; const fb=document.getElementById('efb'+i); fb.textContent = ok?'Certo.':'Errada.'; fb.className='fb '+(ok?'ok':'no'); });
+      const pass = score >= L.exam.pass;
+      store.set(m.id+':exam', {score, pass, at:new Date().toISOString()});
+      if(pass){ renderLesson(m.id); return; }
+      document.getElementById('examRes').innerHTML = `<div class="result fail"><h3>${score} de ${L.exam.q.length}. Ainda não foi.</h3><p>Releia a explicação, veja as questões erradas no Debug ou no Console e tente de novo.</p><p style="margin-top:12px"><button class="btn ghost" id="again">Tentar de novo</button></p></div>`;
+      document.getElementById('again').onclick = ()=>renderLesson(m.id);
+    };
   }
 }
 
-document.getElementById('prev').onclick = ()=>document.getElementById('track').scrollBy({left:-352,behavior:'smooth'});
-document.getElementById('nextBtn').onclick = ()=>document.getElementById('track').scrollBy({left:352,behavior:'smooth'});
-
-/* ---------- Loop lab ---------- */
-const CODE = [
-  '<span class="k">function</span> <span class="f">f</span>(lista) {',
-  '  <span class="k">let</span> total = <span class="num">0</span>;',
-  '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
-  '    <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
-  '      total += x;',
-  '    } <span class="k">else</span> {',
-  '      total -= <span class="num">1</span>;',
-  '    }',
-  '  }',
-  '  <span class="k">return</span> total;',
-  '}'
-];
-document.getElementById('code').innerHTML = CODE.map((l,i)=>`<div class="ln" id="ln${i+1}"><span class="no">${i+1}</span>${l}</div>`).join('');
+/* ---------- Debug ---------- */
+const PRESETS = {
+  diagnostico:{label:'f (do diagnóstico)', list:'3, 4, 7, 10', lines:[
+    '<span class="k">function</span> <span class="f">f</span>(lista) {',
+    '  <span class="k">let</span> total = <span class="num">0</span>;',
+    '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
+    '    <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
+    '      total += x;',
+    '    } <span class="k">else</span> {',
+    '      total -= <span class="num">1</span>;',
+    '    }',
+    '  }',
+    '  <span class="k">return</span> total;',
+    '}'], odd:7},
+  sumEvens:{label:'sumEvens (missão B6)', list:'3, 4, 7, 10', lines:[
+    '<span class="k">function</span> <span class="f">sumEvens</span>(lista) {',
+    '  <span class="k">let</span> total = <span class="num">0</span>;',
+    '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
+    '    <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
+    '      total += x;',
+    '    }',
+    '  }',
+    '  <span class="k">return</span> total;',
+    '}'], odd:null}
+};
+document.getElementById('preset').innerHTML = Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join('');
 let steps = [], si = -1;
-function buildSteps(list){
-  const s = []; let total = 0;
+function buildSteps(list, p){
+  const s = []; let total = 0; const ret = p.lines.length-1;
   s.push({line:2,total,x:null,r:null,msg:'A caixa <b>total</b> é criada e começa com <b>0</b>.'});
   list.forEach((x,i)=>{
     s.push({line:3,total,x,r:null,msg:`Volta ${i+1}: <b>x</b> recebe o próximo item da lista, <b>${x}</b>.`});
     const r = ((x%2)+2)%2, even = r===0;
-    s.push({line:4,total,x,r,cls:even?'hl-true':'hl-false',msg:`${x} dividido por 2 sobra <b>${r}</b>. ${r} é igual a 0? <b>${even?'Sim':'Não'}</b>, então ${even?'roda o bloco do if':'pula para o else'}.`});
+    s.push({line:4,total,x,r,cls:even?'hl-true':'hl-false',msg:`${x} dividido por 2 sobra <b>${r}</b>. ${r} é igual a 0? <b>${even?'Sim':'Não'}</b>, então ${even?'roda o bloco do if':(p.odd?'pula para o else':'pula o bloco e segue para a próxima volta')}.`});
     const before = total;
     if(even){ total += x; s.push({line:5,total,x,r,lap:i+1,change:true,code:'total += x',msg:`total = total + x → ${before} + ${x} = <b>${total}</b>`}); }
-    else { total -= 1; s.push({line:7,total,x,r,lap:i+1,change:true,code:'total -= 1',msg:`total = total - 1 → ${before} - 1 = <b>${total}</b>`}); }
+    else if(p.odd){ total -= 1; s.push({line:p.odd,total,x,r,lap:i+1,change:true,code:'total -= 1',msg:`total = total - 1 → ${before} - 1 = <b>${total}</b>`}); }
+    else { s.push({line:4,total,x,r,lap:i+1,change:true,code:'(nada)',cls:'hl-false',msg:`Como ${x} é ímpar, nada muda. total continua <b>${total}</b>.`}); }
   });
-  s.push({line:10,total,x:null,r:null,end:true,msg:`A lista acabou. A função devolve <b>${total}</b>.`});
+  s.push({line:ret,total,x:null,r:null,end:true,msg:`A lista acabou. A função devolve <b>${total}</b>.`});
   return s;
+}
+function loadPreset(){
+  const p = PRESETS[document.getElementById('preset').value];
+  document.getElementById('code').innerHTML = p.lines.map((l,i)=>`<div class="ln" id="ln${i+1}"><span class="no">${i+1}</span><span class="src">${l}</span></div>`).join('');
+  resetLab();
 }
 const parseList = ()=>document.getElementById('listInput').value.split(',').map(v=>v.trim()).filter(Boolean).map(Number).filter(Number.isFinite).slice(0,12);
 function resetLab(){
-  steps = buildSteps(parseList()); si = -1;
+  const p = PRESETS[document.getElementById('preset').value];
+  steps = buildSteps(parseList(), p); si = -1;
   document.querySelectorAll('.ln').forEach(l=>l.className='ln');
   ['vx','vr','vt'].forEach(id=>document.getElementById(id).textContent='-');
   document.getElementById('hist').innerHTML = '';
-  document.getElementById('explain').innerHTML = 'Escreva seu chute para o total final e aperte <b>Próximo passo</b>.';
+  document.getElementById('explain').innerHTML = 'Escreva seu chute para o resultado e aperte <b>Próximo passo</b>.';
   const v = document.getElementById('verdict'); v.textContent=''; v.className='verdict';
   document.getElementById('stepBtn').disabled = false;
 }
@@ -486,16 +728,68 @@ function step(){
 document.getElementById('stepBtn').onclick = step;
 document.getElementById('resetBtn').onclick = resetLab;
 document.getElementById('listInput').addEventListener('change', resetLab);
-resetLab();
+document.getElementById('preset').addEventListener('change', ()=>{ document.getElementById('listInput').value = PRESETS[document.getElementById('preset').value].list; loadPreset(); });
+
+/* ---------- Conquistas ---------- */
+let pickedMedal = 'loop';
+function medalStats(){
+  const doneM = ALL.filter(m=>done.has(m.id));
+  const exams = Object.keys(LESSONS).filter(id=>{const e=store.get(id+':exam'); return e&&e.pass;}).length + (P.examsPassed||0);
+  return {done:doneM.length, bugs:P.bugsFixed||0, days:(P.studyDays||[]).length, exams, tag:t=>doneM.filter(m=>(m.tags||[]).includes(t)).length};
+}
+function medalInfo(md, s){
+  const c = md.count(s); let tier = 0; md.tiers.forEach((t,i)=>{ if(c>=t) tier=i+1; });
+  const next = md.tiers[tier]; const prev = tier ? md.tiers[tier-1] : 0;
+  const pct = next ? Math.round((c-prev)/(next-prev)*100) : 100;
+  return {c, tier, next, pct};
+}
+function renderMedals(){
+  const s = medalStats();
+  document.getElementById('medals').innerHTML = MEDALS.map(md=>{
+    const i = medalInfo(md, s);
+    const sub = i.next ? `${i.c} de ${i.next} para ${TIER_NAMES[i.tier+1]}` : `${i.c} · Ouro completo`;
+    return `<button class="medal t${i.tier}" data-id="${md.id}" aria-pressed="${md.id===pickedMedal}" aria-label="${esc(md.n)}, nível ${TIER_NAMES[i.tier]}">
+      <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${md.icon}</svg></div>
+      <div class="mn">${esc(md.n)}</div><div class="mt">${sub}</div>
+      <div class="mbar"><i style="width:${i.pct}%"></i></div></button>`;
+  }).join('');
+  document.querySelectorAll('.medal').forEach(b=>b.onclick=()=>{pickedMedal=b.dataset.id; renderMedals()});
+  const md = MEDALS.find(x=>x.id===pickedMedal), i = medalInfo(md, s);
+  document.getElementById('mdetail').innerHTML = `<h3>${esc(md.n)} · ${TIER_NAMES[i.tier]}</h3><p class="lead">${esc(md.d)}: <b>${i.c}</b> até agora.</p>
+    <div class="tiers">${md.tiers.map((t,k)=>`<span class="${i.tier>k?'got':''}" style="${i.tier>k?`background:${TIER_COLORS[k+1]}`:''}">${TIER_NAMES[k+1]}: ${t}</span>`).join('')}</div>`;
+}
+
+/* ---------- Jornada ---------- */
+function renderJourney(){
+  const perDay = +document.getElementById('perDay').value;
+  document.getElementById('perDayOut').textContent = perDay<60 ? `${perDay} min` : `${(perDay/60).toString().replace('.',',')} h`;
+  const {st} = tierState();
+  const leftMin = t => t.missions.filter(m=>!done.has(m.id)).reduce((n,m)=>n+m.min,0);
+  const daysFor = min => Math.ceil(min/perDay);
+  const human = d => d<14 ? `${d} dias` : d<90 ? `${Math.round(d/7)} semanas` : `${(d/30).toFixed(0)} meses`;
+  const toJunior = TIERS.slice(0,5).reduce((n,t)=>n+leftMin(t),0);
+  const toAll = TIERS.reduce((n,t)=>n+leftMin(t),0);
+  const cur = currentMission();
+  document.getElementById('big').innerHTML = `
+    <div class="px"><div class="v">${human(daysFor(leftMin(cur.tier)))}</div><div class="l">para terminar o ${esc(cur.tier.name)}</div></div>
+    <div class="px"><div class="v">${human(daysFor(toJunior))}</div><div class="l">para estar pronto para vaga júnior</div></div>
+    <div class="px"><div class="v">${human(daysFor(toAll))}</div><div class="l">para fechar a jornada (full stack)</div></div>`;
+  document.getElementById('jt').innerHTML = `<thead><tr><th>Rank</th><th>Horas de estudo</th><th>No seu ritmo</th><th>Equivale a</th></tr></thead><tbody>${st.map(x=>{
+    const l = leftMin(x.t);
+    return `<tr><td><span class="sw" style="background:${x.t.color}"></span>${esc(x.t.name)}</td><td>~${x.t.hours} h</td>
+      <td>${x.cleared?'<span class="done">Concluído</span>':human(daysFor(l))}</td><td>${esc(x.t.equals)}</td></tr>`;}).join('')}</tbody>`;
+}
+document.getElementById('perDay').addEventListener('input', renderJourney);
 
 /* ---------- Boot ---------- */
+window.addEventListener('hashchange', route);
 (async()=>{
   try{ const r = await fetch('progress.json',{cache:'no-store'}); if(!r.ok) throw 0; P = await r.json(); }
   catch(e){ P = FALLBACK; }
   done = new Set(P.completed||[]);
   drawTown(done.size);
   renderTop();
-  renderPass(true);
+  route();
 })();
 </script>
 </body>
