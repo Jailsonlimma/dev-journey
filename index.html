@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Journey</title>
+<meta name="description" content="My battle pass for learning programming: ranks, missions and an interactive code lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A1730; --bg2:#0F2142; --card:#132A50; --card2:#183360; --line:#244476;
+  --text:#E4EEFF; --muted:#9DB3D6; --faint:#6F87AE;
+  --blue:#8EC9FF; --blue-d:#4F9BE6; --green:#5FD99A; --green-d:#2FA86B; --red:#FF8A8A;
+  --bronze:#D69A6A; --silver:#C3CEDC; --gold:#F2C14E; --platinum:#7FE0D6; --diamond:#9ED0FF; --master:#C9A2FF;
+  --radius:16px; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 80px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.logo{font-weight:700;font-size:20px;letter-spacing:.3px}
+.logo span{color:var(--green)}
+.updated{font-size:13px;color:var(--faint)}
+section{margin-top:36px}
+h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+
+/* Player card */
+.player{background:linear-gradient(135deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.emblem{width:112px;height:112px;border-radius:28px;display:grid;place-items:center;font-size:15px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#0A1730;position:relative}
+.emblem::after{content:"";position:absolute;inset:6px;border-radius:22px;border:2px solid rgba(10,23,48,.25)}
+.rank-label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+.rank-name{font-size:34px;font-weight:700;line-height:1.1;margin:2px 0 6px}
+.compare{color:var(--blue);font-size:15px}
+.xpbar{margin-top:16px;height:14px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.xpfill{height:100%;background:linear-gradient(90deg,var(--green-d),var(--green));border-radius:99px;transition:width .8s ease}
+.xpmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px;font-family:var(--mono)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.chip b{color:var(--text)}
+
+/* Next mission CTA */
+.next{margin-top:16px;background:rgba(95,217,154,.08);border:1px solid rgba(95,217,154,.45);border-radius:var(--radius);padding:16px 18px;display:flex;gap:14px;align-items:center}
+.next .dot{width:12px;height:12px;border-radius:50%;background:var(--green);flex:none;animation:pulse 1.6s infinite}
+.next .t{font-size:13px;color:var(--green);text-transform:uppercase;letter-spacing:1.2px}
+.next .m{font-weight:700;font-size:17px}
+.next .d{color:var(--muted);font-size:14px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,217,154,.6)}70%{box-shadow:0 0 0 10px rgba(95,217,154,0)}100%{box-shadow:0 0 0 0 rgba(95,217,154,0)}}
+
+/* Season track */
+.track{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;transition:transform .15s,border-color .15s;text-align:left;color:inherit;font:inherit;position:relative}
+.tier:hover{transform:translateY(-2px)}
+.tier.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.tier .gem{width:34px;height:34px;border-radius:10px;margin-bottom:10px}
+.tier .n{font-weight:700}
+.tier .s{font-size:12px;color:var(--muted);min-height:34px}
+.tier .p{height:6px;background:var(--bg);border-radius:99px;margin-top:10px;overflow:hidden}
+.tier .p i{display:block;height:100%;background:var(--green)}
+.tier .state{position:absolute;top:12px;right:12px;font-size:11px;font-family:var(--mono);color:var(--faint)}
+.tier.locked{opacity:.55}
+.tier.cleared .state{color:var(--green)}
+.tier.current .state{color:var(--blue)}
+
+/* Tier detail */
+.detail{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.detail-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.detail-head h3{font-size:18px}
+.detail-head .cmp{font-size:14px;color:var(--blue)}
+.missions{list-style:none;display:grid;gap:8px}
+.mission{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mission .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid var(--line);color:var(--faint)}
+.mission.done .ic{background:var(--green);border-color:var(--green);color:#0A1730}
+.mission.now{border-color:var(--green)}
+.mission.now .ic{border-color:var(--green);color:var(--green);animation:pulse 1.6s infinite}
+.mission.boss .mt::before{content:"BOSS ";color:var(--gold);font-size:12px;letter-spacing:1px}
+.mission .mt{font-weight:500}
+.mission .md{font-size:13px;color:var(--muted)}
+.mission .xp{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.mission.done .xp{color:var(--green)}
+.mission.locked{opacity:.6}
+.mission a.file{font-size:12px;font-family:var(--mono)}
+
+/* Lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.code{background:#081227;border:1px solid var(--line);border-radius:14px;padding:12px 0;font-family:var(--mono);font-size:14px;overflow-x:auto}
+.ln{display:flex;padding:2px 14px;white-space:pre;border-left:3px solid transparent;transition:background .2s}
+.ln .no{width:26px;color:var(--faint);flex:none;user-select:none}
+.ln.hl{background:rgba(142,201,255,.14);border-left-color:var(--blue)}
+.ln.hl-true{background:rgba(95,217,154,.16);border-left-color:var(--green)}
+.ln.hl-false{background:rgba(255,138,138,.12);border-left-color:var(--red)}
+.k{color:#C9A2FF}.f{color:#8EC9FF}.num{color:#F2C14E}.c{color:var(--faint)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+input.list{flex:1;min-width:140px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:14px}
+button.btn{background:var(--green);color:#0A1730;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.box .bl{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.box .bv{font-family:var(--mono);font-size:30px;font-weight:600;margin-top:2px}
+.box.total{border-color:var(--green)}
+.box.total .bv{color:var(--green)}
+.flash{animation:flash .6s}
+@keyframes flash{0%{transform:scale(1.25);color:var(--gold)}100%{transform:scale(1)}}
+.explain{margin-top:12px;background:var(--bg2);border-radius:12px;padding:12px 14px;min-height:72px;font-size:15px}
+.explain b{color:var(--blue)}
+.hist{width:100%;border-collapse:collapse;margin-top:12px;font-family:var(--mono);font-size:13px}
+.hist th,.hist td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+.hist th{color:var(--faint);font-weight:400}
+.predict{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.predict input{width:90px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font-family:var(--mono)}
+.verdict{margin-top:8px;font-weight:700;min-height:24px}
+.verdict.ok{color:var(--green)}.verdict.no{color:var(--red)}
+
+/* Badges */
+.badges{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.badge .bi{width:46px;height:46px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--bg);color:var(--faint);border:2px dashed var(--line)}
+.badge.on .bi{background:var(--green);color:#0A1730;border:2px solid var(--green)}
+.badge .bn{font-weight:500;font-size:14px}
+.badge .bd{font-size:12px;color:var(--muted)}
+.badge:not(.on){opacity:.6}
+.how{color:var(--muted);font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.how code{font-family:var(--mono);color:var(--blue)}
+
+@media (max-width:900px){
+  .track{grid-template-columns:repeat(3,1fr)}
+  .lab{grid-template-columns:1fr}
+  .badges{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:560px){
+  .player{grid-template-columns:1fr;text-align:center}
+  .emblem{margin:0 auto}
+  .stats{justify-content:center}
+  .rank-name{font-size:28px}
+  .track{grid-template-columns:repeat(2,1fr)}
+  .badges{grid-template-columns:repeat(2,1fr)}
+  .mission{grid-template-columns:30px 1fr}
+  .mission .xp{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">dev<span>.</span>journey</div>
+    <div class="updated" id="updated"></div>
+  </header>
+
+  <div class="player" id="player"></div>
+  <div class="next" id="next"></div>
+
+  <section>
+    <h2>Season track</h2>
+    <p class="sub">Six ranks from zero to full stack. Click a rank to see its missions.</p>
+    <div class="track" id="track"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section id="lab-section">
+    <h2>Loop lab</h2>
+    <p class="sub">Touch it and watch it. Change the list, guess the result, then step through the code one line at a time.</p>
+    <div class="lab">
+      <div>
+        <div class="code" id="code"></div>
+        <div class="controls">
+          <input class="list" id="listInput" value="3, 4, 7, 10" aria-label="List of numbers">
+          <button class="btn ghost" id="resetBtn">Reset</button>
+          <button class="btn" id="stepBtn">Next step</button>
+        </div>
+        <div class="predict">
+          <label for="guess">Your guess for the final total:</label>
+          <input id="guess" inputmode="numeric" placeholder="?">
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div>
+        <div class="boxes">
+          <div class="box"><div class="bl">x</div><div class="bv" id="vx">–</div></div>
+          <div class="box"><div class="bl">x % 2</div><div class="bv" id="vr">–</div></div>
+          <div class="box total"><div class="bl">total</div><div class="bv" id="vt">–</div></div>
+        </div>
+        <div class="explain" id="explain"></div>
+        <table class="hist">
+          <thead><tr><th>lap</th><th>x</th><th>x % 2</th><th>line</th><th>total</th></tr></thead>
+          <tbody id="hist"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Achievements</h2>
+    <p class="sub">Each badge unlocks only with code that proves it, committed to this repository.</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section>
+    <div class="how">
+      <b>How this works.</b> My progress lives in <code>progress.json</code>. Every finished mission is a commit with the code in <code>missions/</code>, so this page and my GitHub history always tell the same story.
+    </div>
+  </section>
+</div>
+
+<script>
+const TIERS = [
+  { id:'bronze', name:'Bronze', color:'var(--bronze)', title:'Logic foundations',
+    compare:'Reads and predicts simple code',
+    missions:[
+      {id:'B1', t:'Trace a loop', d:'Follow a variable through every lap of a loop.', file:'missions/bronze/01-trace-a-loop.md'},
+      {id:'B2', t:'The remainder operator', d:'Use % to tell even from odd numbers.', file:'missions/bronze/01-trace-a-loop.md'},
+      {id:'B3', t:'My first for loop', d:'Print every item of a list.', file:'missions/bronze/03-first-loop.js'},
+      {id:'B4', t:'Filter with if', d:'Print only the even numbers.', file:'missions/bronze/04-print-evens.js'},
+      {id:'B5', t:'Accumulate a sum', d:'Add the even numbers into a total box.', file:'missions/bronze/05-sum-evens.js'},
+      {id:'B6', t:'Make it a function', d:'Wrap the sum in sumEvens(list) and return the total.', file:'missions/bronze/06-sum-evens-function.js'},
+      {id:'B7', t:'Count things', d:'countOdds(list) returns how many odd numbers there are.'},
+      {id:'B8', t:'Find the biggest', d:'max(list), even when every number is negative.'},
+      {id:'B9', t:'Work with text', d:'Return the longest word of a sentence.'},
+      {id:'B10', t:'Shopping cart', d:'Total a cart and apply a discount above 100.', boss:true}
+    ]},
+  { id:'silver', name:'Silver', color:'var(--silver)', title:'Functions and data',
+    compare:'Solves logic exercises alone',
+    missions:[
+      {id:'S1', t:'Functions that call functions', d:'Split a problem into small functions.'},
+      {id:'S2', t:'Objects', d:'Describe a product with name, price and stock.'},
+      {id:'S3', t:'Lists of objects', d:'Total expenses by category.'},
+      {id:'S4', t:'map, filter, reduce', d:'The same loops, written the modern way.'},
+      {id:'S5', t:'Debugging', d:'Find and fix bugs using the console and breakpoints.'},
+      {id:'S6', t:'Terminal to-do app', d:'Add, list, finish and delete tasks.', boss:true}
+    ]},
+  { id:'gold', name:'Gold', color:'var(--gold)', title:'Interactive pages (DOM)',
+    compare:'Builds interactive landing pages (simple freelance work)',
+    missions:[
+      {id:'G1', t:'Click counter', d:'A button that changes the page.'},
+      {id:'G2', t:'Forms and validation', d:'Read user input and show errors.'},
+      {id:'G3', t:'To-do list in the browser', d:'Your terminal app, now with a real interface.'},
+      {id:'G4', t:'Save in the browser', d:'Keep data with localStorage.'},
+      {id:'G5', t:'Fetch an API', d:'Show live data from the internet.'},
+      {id:'G6', t:'Weather or movie app', d:'A complete front-end mini project.', boss:true}
+    ]},
+  { id:'platinum', name:'Platinum', color:'var(--platinum)', title:'Projects and Git',
+    compare:'Has a portfolio to show',
+    missions:[
+      {id:'P1', t:'Git basics', d:'commit, push, branches, pull requests.'},
+      {id:'P2', t:'A framework', d:'Rebuild a project with React.'},
+      {id:'P3', t:'Deploy', d:'Put a project online with a real link.'},
+      {id:'P4', t:'Portfolio site', d:'Show your projects in one place.', boss:true}
+    ]},
+  { id:'diamond', name:'Diamond', color:'var(--diamond)', title:'Back-end, APIs and databases',
+    compare:'Junior job candidate',
+    missions:[
+      {id:'D1', t:'Node.js', d:'Run JavaScript outside the browser.'},
+      {id:'D2', t:'Your own API', d:'Create routes that return JSON.'},
+      {id:'D3', t:'A database', d:'Save and query data with SQL.'},
+      {id:'D4', t:'Login', d:'Users, passwords and sessions done safely.'},
+      {id:'D5', t:'REST API with auth', d:'A complete back-end for a real app.', boss:true}
+    ]},
+  { id:'master', name:'Master', color:'var(--master)', title:'Full stack',
+    compare:'Hireable junior developer',
+    missions:[
+      {id:'M1', t:'Full stack app', d:'Front-end, API and database working together.'},
+      {id:'M2', t:'Tests', d:'Prove your code works automatically.'},
+      {id:'M3', t:'Rebuild Dev Journey', d:'This very page, now with your own back-end.', boss:true}
+    ]}
+];
+
+const BADGES = [
+  {n:'Loop Reader', d:'Traced a loop by hand', need:['B1'], i:'LR'},
+  {n:'First Code', d:'Wrote a working loop', need:['B3'], i:'FC'},
+  {n:'Accumulator', d:'Summed into a variable', need:['B5'], i:'AC'},
+  {n:'Function Maker', d:'Returned a value', need:['B6'], i:'FN'},
+  {n:'Bronze Cleared', d:'Logic foundations', tier:'bronze', i:'BR'},
+  {n:'JavaScript', d:'Silver cleared', tier:'silver', i:'JS'},
+  {n:'Front-end', d:'Gold cleared', tier:'gold', i:'FE'},
+  {n:'Git & GitHub', d:'Platinum cleared', tier:'platinum', i:'GIT'},
+  {n:'Back-end', d:'Diamond cleared', tier:'diamond', i:'BE'},
+  {n:'Full Stack', d:'Master cleared', tier:'master', i:'FS'}
+];
+
+const FALLBACK = {updated:'2026-12-06', completed:['B1','B2','B3','B4','B5']};
+const XP_PER = 100;
+let selected = null;
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function loadProgress(){
+  try{
+    const r = await fetch('progress.json',{cache:'no-store'});
+    if(!r.ok) throw 0;
+    return await r.json();
+  }catch(e){ return FALLBACK; }
+}
+
+function render(p){
+  const done = new Set(p.completed||[]);
+  const tierState = TIERS.map(t=>{
+    const n = t.missions.filter(m=>done.has(m.id)).length;
+    return {t, n, total:t.missions.length, cleared:n===t.missions.length};
+  });
+  let ci = tierState.findIndex(s=>!s.cleared); if(ci<0) ci=TIERS.length-1;
+  const cur = tierState[ci];
+  if(selected===null) selected = ci;
+  const xp = done.size*XP_PER;
+  const nextM = cur.t.missions.find(m=>!done.has(m.id));
+
+  document.getElementById('updated').textContent = p.updated ? 'Updated '+p.updated : '';
+
+  document.getElementById('player').innerHTML = `
+    <div class="emblem" style="background:${cur.t.color}">${esc(cur.t.name)}</div>
+    <div>
+      <div class="rank-label">Current rank</div>
+      <div class="rank-name">${esc(cur.t.name)} · ${esc(cur.t.title)}</div>
+      <div class="compare">Comparable to: ${esc(cur.t.compare)}</div>
+      <div class="xpbar"><div class="xpfill" id="xpfill" style="width:0"></div></div>
+      <div class="xpmeta"><span>${cur.n}/${cur.total} missions</span><span>${ci<TIERS.length-1?'Next: '+esc(TIERS[ci+1].name):'Final rank'}</span></div>
+      <div class="stats">
+        <span class="chip"><b>${xp}</b> XP</span>
+        <span class="chip"><b>${done.size}</b> missions done</span>
+        <span class="chip"><b>${tierState.filter(s=>s.cleared).length}</b> ranks cleared</span>
+      </div>
+    </div>`;
+  requestAnimationFrame(()=>{document.getElementById('xpfill').style.width=(cur.n/cur.total*100)+'%'});
+
+  document.getElementById('next').innerHTML = nextM ? `
+    <span class="dot"></span>
+    <div><div class="t">Next mission · ${esc(nextM.id)}</div>
+    <div class="m">${esc(nextM.t)}</div><div class="d">${esc(nextM.d)}</div></div>` :
+    `<span class="dot"></span><div><div class="m">Journey complete.</div></div>`;
+
+  document.getElementById('track').innerHTML = tierState.map((s,i)=>{
+    const st = s.cleared?'cleared':(i===ci?'current':'locked');
+    const label = s.cleared?'CLEARED':(i===ci?'NOW':'LOCKED');
+    return `<button class="tier ${st} ${i===selected?'selected':''}" data-i="${i}" aria-pressed="${i===selected}">
+      <span class="state">${label}</span>
+      <div class="gem" style="background:${s.t.color}"></div>
+      <div class="n">${esc(s.t.name)}</div>
+      <div class="s">${esc(s.t.title)}</div>
+      <div class="p"><i style="width:${s.n/s.total*100}%"></i></div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('.tier').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;render(p)});
+
+  const sel = tierState[selected];
+  let firstOpen = true;
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-head">
+      <h3>${esc(sel.t.name)} · ${esc(sel.t.title)}</h3>
+      <div class="cmp">Comparable to: ${esc(sel.t.compare)}</div>
+    </div>
+    <ul class="missions">${sel.t.missions.map((m,k)=>{
+      const isDone = done.has(m.id);
+      let cls = isDone?'done':'locked';
+      if(!isDone && firstOpen && selected===ci){cls='now';firstOpen=false}
+      const icon = isDone?'✓':(cls==='now'?'▶':(k+1));
+      const file = m.file && (isDone||cls==='now') ? ` · <a class="file" href="${esc(m.file)}">code</a>` : '';
+      return `<li class="mission ${cls} ${m.boss?'boss':''}">
+        <span class="ic">${icon}</span>
+        <div><div class="mt">${esc(m.t)}</div><div class="md">${esc(m.d)}${file}</div></div>
+        <span class="xp">${isDone?'+':''}${XP_PER} XP</span></li>`;
+    }).join('')}</ul>`;
+
+  document.getElementById('badges').innerHTML = BADGES.map(b=>{
+    const on = b.tier ? tierState.find(s=>s.t.id===b.tier).cleared : b.need.every(id=>done.has(id));
+    return `<div class="badge ${on?'on':''}"><div class="bi">${esc(b.i)}</div><div class="bn">${esc(b.n)}</div><div class="bd">${esc(b.d)}</div></div>`;
+  }).join('');
+}
+
+/* ---------- Loop lab ---------- */
+const CODE = [
+  '<span class="k">function</span> <span class="f">f</span>(list) {',
+  '  <span class="k">let</span> total = <span class="num">0</span>;',
+  '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> list) {',
+  '    <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
+  '      total += x;',
+  '    } <span class="k">else</span> {',
+  '      total -= <span class="num">1</span>;',
+  '    }',
+  '  }',
+  '  <span class="k">return</span> total;',
+  '}'
+];
+document.getElementById('code').innerHTML = CODE.map((l,i)=>`<div class="ln" id="ln${i+1}"><span class="no">${i+1}</span>${l}</div>`).join('');
+
+let steps=[], si=-1;
+function buildSteps(list){
+  const s=[]; let total=0;
+  s.push({line:2, total, x:null, r:null, msg:'The box <b>total</b> is created and starts at <b>0</b>.'});
+  list.forEach((x,i)=>{
+    s.push({line:3, total, x, r:null, lap:i+1, msg:`Lap ${i+1}: <b>x</b> takes the next item of the list, <b>${x}</b>.`});
+    const r = ((x%2)+2)%2;
+    const even = r===0;
+    s.push({line:4, total, x, r, lap:i+1, cls:even?'hl-true':'hl-false',
+      msg:`${x} ÷ 2 leaves a remainder of <b>${r}</b>. Is ${r} === 0? <b>${even?'Yes':'No'}</b>, so ${even?'the if block runs':'it jumps to else'}.`});
+    const before = total;
+    if(even){ total+=x; s.push({line:5, total, x, r, lap:i+1, change:true, code:'total += x', msg:`total = total + x → ${before} + ${x} = <b>${total}</b>`}); }
+    else { total-=1; s.push({line:7, total, x, r, lap:i+1, change:true, code:'total -= 1', msg:`total = total - 1 → ${before} - 1 = <b>${total}</b>`}); }
+  });
+  s.push({line:10, total, x:null, r:null, end:true, msg:`The list is over. The function returns <b>${total}</b>.`});
+  return s;
+}
+function parseList(){
+  return document.getElementById('listInput').value.split(',').map(v=>v.trim()).filter(v=>v!=='').map(Number).filter(n=>Number.isFinite(n)).slice(0,12);
+}
+function resetLab(){
+  steps = buildSteps(parseList()); si=-1;
+  document.querySelectorAll('.ln').forEach(l=>l.className='ln');
+  ['vx','vr','vt'].forEach(id=>document.getElementById(id).textContent='–');
+  document.getElementById('hist').innerHTML='';
+  document.getElementById('explain').innerHTML='Type a guess for the final total, then press <b>Next step</b>.';
+  document.getElementById('verdict').textContent=''; document.getElementById('verdict').className='verdict';
+  document.getElementById('stepBtn').disabled=false;
+}
+function step(){
+  if(si>=steps.length-1) return;
+  si++; const s=steps[si];
+  document.querySelectorAll('.ln').forEach(l=>l.className='ln');
+  document.getElementById('ln'+s.line).classList.add(s.cls||'hl');
+  const set=(id,v)=>{const e=document.getElementById(id); const nv=v===null?'–':String(v); if(e.textContent!==nv){e.textContent=nv; e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');}};
+  set('vx',s.x); set('vr',s.r); set('vt',s.total);
+  document.getElementById('explain').innerHTML=s.msg;
+  if(s.change){
+    document.getElementById('hist').insertAdjacentHTML('beforeend',`<tr><td>${s.lap}</td><td>${s.x}</td><td>${s.r}</td><td>${s.code}</td><td>${s.total}</td></tr>`);
+  }
+  if(s.end){
+    document.getElementById('stepBtn').disabled=true;
+    const g=document.getElementById('guess').value.trim(); const v=document.getElementById('verdict');
+    if(g!==''){ const ok=Number(g)===s.total; v.textContent= ok?`You predicted ${g}. Correct.`:`You predicted ${g}, the code returned ${s.total}. Find the lap where they split.`; v.className='verdict '+(ok?'ok':'no'); }
+  }
+}
+document.getElementById('stepBtn').onclick=step;
+document.getElementById('resetBtn').onclick=resetLab;
+document.getElementById('listInput').addEventListener('change',resetLab);
+resetLab();
+
+loadProgress().then(render);
+</script>
+</body>
+</html>
