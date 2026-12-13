@@ -907,7 +907,7 @@ function edCheckLines(item,id,silent){
   const ta = document.getElementById(id); if(!ta) return;
   const lines = ta.value.split('\n');
   const st = edState[id] = edState[id] || {marks:[]};
-  let k = 0, binds = {}; const marks = [], free = item.free || [];
+  let k = 0, binds = {}, early = null; const marks = [], free = item.free || [];
   lines.forEach((l,n)=>{
     const t = normLine(l);
     if(!t){ marks[n]=''; return; }
@@ -917,7 +917,12 @@ function edCheckLines(item,id,silent){
     let hit = null;
     for(const v of vs){ hit = matchLine(t, v, free, binds); if(hit) break; }
     if(hit){ binds = hit; marks[n] = 'g'; }
-    else marks[n] = Math.max(...vs.map(v=>similarity(t, applyBinds(v,binds)))) >= 0.6 ? 'y' : 'r';
+    else {
+      // Right line, wrong place? (e.g. return before closing the for)
+      const later = item.model.slice(k+1).some(vv=>vv.map(normLine).some(v=>matchLine(t,v,free,binds)));
+      if(later && !early) early = {n, want: variants[0]};
+      marks[n] = later ? 'y' : Math.max(...vs.map(v=>similarity(t, applyBinds(v,binds)))) >= 0.6 ? 'y' : 'r';
+    }
     k++;
   });
   const turnedGreen = marks.map((m,n)=>m==='g' && st.marks[n]!=='g');
@@ -928,7 +933,9 @@ function edCheckLines(item,id,silent){
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(`#${id}_bg .flash`).forEach(d=>d.classList.remove('flash'))));
   st.marks = marks; st.lines = lines;
   const left = item.model.length - k, stEl = document.getElementById(id+'_st');
-  if(stEl) stEl.innerHTML = left>0 && k>0 && !marks.includes('r')
+  if(stEl) stEl.innerHTML = early
+    ? `○ A linha ${early.n+1} está escrita certo, mas veio <b>cedo demais</b>. Antes dela ainda falta <code>${esc(early.want)}</code>.${early.want==='}'?' Toda <code>{</code> que abre precisa fechar antes de seguir.':''}`
+    : left>0 && k>0 && !marks.includes('r')
     ? `○ As linhas até aqui estão certas, mas ${left===1?'falta <b>1 linha</b>':`faltam <b>${left} linhas</b>`} para a função ficar completa. Pense: o que a função precisa fazer depois que o <code>for</code> acaba?`
     : '';
   ta.style.height = (lines.length*24+24)+'px';
