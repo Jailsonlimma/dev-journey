@@ -370,8 +370,8 @@ const TIERS = [
     {id:'B4', t:'Filtrar com if', d:'Mostre só os números pares de uma lista.', file:'missions/bronze/04-print-evens.js', tags:['loop','if']},
     {id:'B5', t:'Acumular uma soma', d:'Some os pares numa caixa chamada total.', file:'missions/bronze/05-sum-evens.js', tags:['loop','if']},
     {id:'B6', t:'Virar função', d:'Coloque a soma dentro de somarPares(lista) e devolva o total com return.', file:'missions/bronze/06-sum-evens-function.js', tags:['funcao','loop','if']},
-    {id:'B7', t:'Contar coisas', d:'countOdds(lista) diz quantos números ímpares existem.', tags:['funcao','loop','if']},
-    {id:'B8', t:'Achar o maior', d:'max(lista) funcionando até quando todos os números são negativos.', tags:['funcao','loop','if']},
+    {id:'B7', t:'Contar coisas', d:'contarImpares(lista) diz quantos números ímpares existem.', file:'missions/bronze/07-count-odds.js', tags:['funcao','loop','if']},
+    {id:'B8', t:'Achar o maior', d:'maior(lista) funcionando até quando todos os números são negativos.', tags:['funcao','loop','if']},
     {id:'B9', t:'Trabalhar com texto', d:'Encontre a palavra mais longa de uma frase.', tags:['funcao','texto','loop']},
     {id:'B10', t:'Carrinho de compras', d:'Some um carrinho e aplique desconto quando passar de 100.', boss:true, tags:['funcao','loop','if','projeto']}
   ]},
@@ -467,6 +467,42 @@ const TOUR_B6 = [
    say:'Resumindo. Function cria a máquina. A lista entre parênteses é a entrada. O return é a saída. Agora é a sua vez. Escreva essa função no Console e teste com a lista três, quatro, sete e dez. Tem que dar catorze.'}
 ];
 
+const T_SOMA = T_FN;
+const T_CONTA_MOLDE = [
+  '<span class="k">function</span> <span class="f">contarImpares</span>(lista) {',
+  '  <span class="k">let</span> quantos = <span class="num">0</span>;',
+  '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
+  '    <span class="k">if</span> (<span class="c">/* x é ímpar? */</span>) {',
+  '      <span class="c">/* conte mais um */</span>',
+  '    }',
+  '  }',
+  '  <span class="k">return</span> quantos;',
+  '}'
+];
+const TOUR_B7 = [
+  {code:T_SOMA, hl:[0,1,2,3,4,5,6,7,8], t:'Você já tem uma máquina',
+   show:'Esta é a sua <code>somarPares</code> da B6. Ela <b>soma</b> os pares. Hoje a gente faz uma parecida, que <b>conta</b>.',
+   say:'Esta é a máquina que você fez na B6, somar pares. Ela soma os números pares da lista. Hoje você vai fazer uma máquina parecida. A diferença é que ela não vai somar. Ela vai contar.'},
+  {code:['<span class="c">// lista: [3, 4, 7, 10]</span>','','<span class="c">// somar os ímpares:  3 + 7 = 10</span>','<span class="c">// contar os ímpares: 3 e 7 = 2 números</span>'], hl:[3], t:'Somar ou contar?',
+   show:'Na lista <code>[3, 4, 7, 10]</code> os ímpares são 3 e 7. <b>Somar</b> dá 10. <b>Contar</b> dá <b>2</b>, porque são dois números.',
+   say:'Qual a diferença entre somar e contar? Na lista três, quatro, sete e dez, os ímpares são o três e o sete. Se você somar, dá dez. Mas se você contar, dá dois, porque são dois números. Hoje a gente quer contar.'},
+  {code:['total += x;    <span class="c">// soma o NÚMERO da vez</span>','quantos += <span class="num">1</span>; <span class="c">// soma UM, sempre</span>'], hl:[1], t:'A linha que conta',
+   show:'<code>total += x</code> coloca o número inteiro na caixa. <code>quantos += 1</code> coloca só <b>1</b>, cada vez que acha um. É como fazer um risquinho num papel.',
+   say:'A única linha nova é esta. Total mais igual x coloca o número inteiro na caixa. Quantos mais igual um coloca só um, toda vez que encontrar um ímpar. É igual fazer um risquinho num papel cada vez que você acha um.'},
+  {code:['<span class="num">7</span> % <span class="num">2</span>  <span class="c">// resto 1 → ímpar</span>','<span class="num">4</span> % <span class="num">2</span>  <span class="c">// resto 0 → par</span>','','x % <span class="num">2</span> === <span class="num">1</span>  <span class="c">// "x é ímpar?"</span>'], hl:[3], t:'Como saber se é ímpar',
+   show:'Você já sabe: resto <b>0</b> é par. Então resto <b>1</b> é ímpar. A pergunta fica <code>x % 2 === 1</code>.',
+   say:'Como saber se um número é ímpar? Você já sabe que resto zero é par. Então resto um é ímpar. Sete dividido por dois sobra um, então sete é ímpar. A pergunta fica: x resto dois é igual a um?'},
+  {code:T_CONTA_MOLDE, hl:[3,4], t:'O molde da sua missão',
+   show:'Este é o molde. Faltam <b>duas coisas</b>, nos comentários: a pergunta do <code>if</code> e a linha que conta. Você já viu as duas nos passos 3 e 4.',
+   say:'Este é o molde da sua missão. Ele é quase igual ao somar pares. Faltam só duas coisas, onde estão os comentários. A pergunta do if, e a linha que conta mais um. Você acabou de ver as duas, nos passos três e quatro.'},
+  {code:T_CONTA_MOLDE.concat(['','console.log(<span class="f">contarImpares</span>([<span class="num">3</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">10</span>])); <span class="c">// 2</span>','console.log(<span class="f">contarImpares</span>([<span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>]));    <span class="c">// 0</span>','console.log(<span class="f">contarImpares</span>([<span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>]));    <span class="c">// 3</span>']), hl:[10,11,12], t:'Como testar',
+   show:'Quando terminar, teste estas três listas. Tem que dar <b>2</b>, <b>0</b> e <b>3</b>.',
+   say:'Quando terminar, teste no Console com estas três listas. Três, quatro, sete e dez tem que dar dois. Dois, quatro e seis tem que dar zero, porque não tem ímpar. E um, um, um tem que dar três.'},
+  {code:T_CONTA_MOLDE, hl:[1,4,7], t:'Resumo',
+   show:'<b>quantos = 0</b> começa a contagem · <b>quantos += 1</b> conta mais um · <b>return quantos</b> entrega o resultado. Agora é com você.',
+   say:'Resumindo. Quantos começa em zero. Cada ímpar que aparecer, quantos mais igual um. No final, return quantos entrega o resultado. Agora é com você. Se travar, volte e ouça de novo.'}
+];
+
 const tour = {i:0, playing:false, steps:null, audio:null, el:null};
 function tourVoice(){
   const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -538,8 +574,44 @@ window.addEventListener('hashchange', tourStop);
 
 /* ---------- Lessons (written as you reach them) ---------- */
 const LESSONS = {
+  B7:{
+    fn:'contarImpares', tour: TOUR_B7, tourAudio: 'audio/b7/',
+    explain:`
+<h3>Contar não é somar</h3>
+<p>Na B6 a caixa <code>total</code> guardava a <b>soma</b> dos números. Agora a caixa <code>quantos</code> guarda <b>quantos</b> números você achou. Por isso ela cresce de 1 em 1:</p>
+<pre class="code">total += x;    <span class="c">// soma o número da vez</span>
+quantos += <span class="num">1</span>; <span class="c">// soma 1, sempre</span></pre>
+<h3>Ímpar é resto 1</h3>
+<p>Se <code>x % 2 === 0</code> é par, então <code>x % 2 === 1</code> é ímpar.</p>
+<h3>Sua missão</h3>
+<p>Complete o molde. Faltam só os dois comentários:</p>
+<pre class="code"><span class="k">function</span> <span class="f">contarImpares</span>(lista) {
+  <span class="k">let</span> quantos = <span class="num">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {
+    <span class="k">if</span> (<span class="c">/* x é ímpar? */</span>) {
+      <span class="c">/* conte mais um */</span>
+    }
+  }
+  <span class="k">return</span> quantos;
+}</pre>
+<p>Teste: <code>contarImpares([3, 4, 7, 10])</code> tem que dar <b>2</b>.</p>`,
+    activities:[
+      {q:'Quanto vale <code>quantos</code> no final?', code:'let quantos = 0;\nquantos += 1;\nquantos += 1;', type:'input', a:'2', hint:'Começa em 0. Cada linha soma 1.'},
+      {q:'Qual pergunta testa se <code>x</code> é <b>ímpar</b>?', type:'choice', o:['x % 2 === 0','x % 2 === 1','x / 2 === 1'], a:1, hint:'Par tem resto 0. Ímpar tem resto…'},
+      {q:'O que aparece no Console?', code:'let c = 0;\nfor (const x of [5, 6, 7]) {\n  if (x % 2 === 1) {\n    c += 1;\n  }\n}\nconsole.log(c);', type:'input', a:'2', hint:'Quais desses são ímpares? Cada um soma 1 no c.'},
+      {q:'Com a lista <code>[10, 20]</code>, <code>c += 1</code> em cada volta. Quanto vale <code>c</code> no final?', type:'input', a:'2', hint:'Não importa o tamanho do número. Duas voltas, dois risquinhos.'},
+      {q:'Teste a sua <code>contarImpares</code> de verdade, no Console.', type:'multi', guide:['Complete o molde (veja "Sua missão" na Explicação).','Abra o Console: <b>F12</b> e aba <b>Console</b>.','Cole a função inteira e aperte <b>Enter</b>.','Para cada linha abaixo, clique em <b>Copiar</b>, cole no Console, aperte Enter e escreva aqui o número.'], fields:['contarImpares([3, 4, 7, 10])','contarImpares([2, 4, 6])','contarImpares([1, 1, 1])'], a:['2','0','3'], hint:'Se deu 10 na primeira, você está somando (+= x) em vez de contar (+= 1).'}
+    ],
+    exam:{pass:4, q:[
+      {q:'O que aparece no Console?', code:'let c = 0;\nfor (const x of [1, 2, 3, 4, 5]) {\n  if (x % 2 === 1) {\n    c += 1;\n  }\n}\nconsole.log(c);', type:'input', a:'3'},
+      {q:'O que <code>c += 1</code> faz?', type:'choice', o:['Soma o número da vez em c','Aumenta c em 1','Zera o c'], a:1},
+      {q:'O que <code>f([8, 8, 8, 8])</code> devolve?', code:'function f(lista) {\n  let t = 0;\n  for (const x of lista) {\n    t += 1;\n  }\n  return t;\n}', type:'input', a:'4'},
+      {q:'Quanto é <code>9 % 2</code>?', type:'input', a:'1'},
+      {q:'Usando a sua <code>contarImpares</code>, quanto dá <code>contarImpares([9, 2, 11, 4, 13])</code>?', type:'input', a:'3'}
+    ]}
+  },
   B6:{
-    tour: TOUR_B6, tourAudio: 'audio/b6/',
+    fn:'somarPares', tour: TOUR_B6, tourAudio: 'audio/b6/',
     explain:`
 <p>Até agora seu código rodava solto no Console. Uma <b>função</b> é um pedaço de código com nome, que você pode usar quantas vezes quiser. Pense numa máquina: você entrega algo, ela trabalha e devolve um resultado.</p>
 <pre class="code"><span class="k">function</span> <span class="f">dobro</span>(n) {
@@ -818,7 +890,7 @@ function renderLesson(id){
   if(step===3){
     if(exam && exam.pass){
       pane.innerHTML = `<div class="result pass" style="margin-top:0"><h3>Prova aprovada: ${exam.score} de ${L.exam.q.length}</h3>
-        <p>Agora me mande o código da sua <code>somarPares</code> no chat. Eu confiro, salvo no GitHub e a próxima janela da cidade acende.</p>
+        <p>Agora me mande o código da sua <code>${esc(L.fn||'função')}</code> no chat. Eu confiro, salvo no GitHub e a próxima janela da cidade acende.</p>
         <p style="margin-top:12px"><button class="btn ghost" id="retake">Refazer a prova</button></p></div>`;
       document.getElementById('retake').onclick = ()=>{store.set(m.id+':exam', null); renderLesson(m.id)};
       return;

@@ -33,8 +33,8 @@ My battle pass for learning programming from the ground up, from logic to full s
 | Loop Reader | Unlocked |
 | First Code | Unlocked |
 | Accumulator | Unlocked |
-| Function Maker | In progress |
-| Bronze Cleared | Locked |
+| Function Maker | Unlocked |
+| Bronze Cleared | In progress |
 | JavaScript | Locked |
 | Front-end | Locked |
 | Git & GitHub | Locked |
