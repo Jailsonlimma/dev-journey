@@ -350,7 +350,7 @@ const TIERS = [
     {id:'B3', t:'Meu primeiro for', d:'Mostre cada item de uma lista no Console.', file:'missions/bronze/03-first-loop.js', tags:['loop']},
     {id:'B4', t:'Filtrar com if', d:'Mostre só os números pares de uma lista.', file:'missions/bronze/04-print-evens.js', tags:['loop','if']},
     {id:'B5', t:'Acumular uma soma', d:'Some os pares numa caixa chamada total.', file:'missions/bronze/05-sum-evens.js', tags:['loop','if']},
-    {id:'B6', t:'Virar função', d:'Coloque a soma dentro de sumEvens(lista) e devolva o total com return.', file:'missions/bronze/06-sum-evens-function.js', tags:['funcao','loop','if']},
+    {id:'B6', t:'Virar função', d:'Coloque a soma dentro de somarPares(lista) e devolva o total com return.', file:'missions/bronze/06-sum-evens-function.js', tags:['funcao','loop','if']},
     {id:'B7', t:'Contar coisas', d:'countOdds(lista) diz quantos números ímpares existem.', tags:['funcao','loop','if']},
     {id:'B8', t:'Achar o maior', d:'max(lista) funcionando até quando todos os números são negativos.', tags:['funcao','loop','if']},
     {id:'B9', t:'Trabalhar com texto', d:'Encontre a palavra mais longa de uma frase.', tags:['funcao','texto','loop']},
@@ -418,7 +418,9 @@ console.log(<span class="f">dobro</span>(<span class="num">4</span>)); <span cla
 <pre class="code"><span class="k">const</span> r = <span class="f">dobro</span>(<span class="num">4</span>) + <span class="num">1</span>; <span class="c">// 9</span></pre>
 <p>Se a função só usasse <code>console.log</code> por dentro, ela mostraria 8, mas devolveria <code>undefined</code> (nada), e <code>r</code> não teria um número.</p>
 <h3>Sua missão</h3>
-<p>Você vai transformar o código da B5 (o que deu 14) numa função. O jeito de pensar continua o mesmo, você só embrulha ele.</p>
+<p>Lembra da B5? Você escreveu um código que <b>soma os números pares</b> de uma lista, e deu 14. Agora você vai colocar esse mesmo código dentro de uma função.</p>
+<div class="callout"><b>De onde vem o nome <code>somarPares</code>?</b> É você que inventa o nome da função. Chamamos assim porque ela <b>soma os pares</b>, igual a <code>dobro</code> faz o dobro. O nome serve só para você chamar a função depois.</div>
+<p>O jeito de pensar continua o mesmo: você só embrulha o código que já fez.</p>
 <div class="ba">
   <div><div class="ba-t">Antes: seu código da B5</div>
 <pre class="code"><span class="k">const</span> lista = [<span class="num">3</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">10</span>];
@@ -430,7 +432,7 @@ console.log(<span class="f">dobro</span>(<span class="num">4</span>)); <span cla
 }
 console.log(total);</pre></div>
   <div><div class="ba-t">Depois: o molde da função</div>
-<pre class="code"><span class="k">function</span> <span class="f">sumEvens</span>(lista) {
+<pre class="code"><span class="k">function</span> <span class="f">somarPares</span>(lista) {
   <span class="c">// cole aqui o "let total" e o "for"</span>
   <span class="c">// da B5, sem mudar nada neles</span>
 
@@ -443,21 +445,21 @@ console.log(total);</pre></div>
 <li><b>Cole o <code>let total</code> e o <code>for</code> dentro do molde,</b> no lugar dos comentários.</li>
 <li><b>Troque <code>console.log(total)</code> por <code>return total</code></b>, que já está no molde, fora do <code>for</code>.</li>
 </ol>
-<p>Para testar, chame a função passando uma lista: <code>sumEvens([3, 4, 7, 10])</code> deve dar 14.</p>
-<div class="callout">Quer ver uma função somando os pares passo a passo? Abra a aba <a href="#debug/sumEvens">Debug com o programa sumEvens</a>.</div>`,
+<p>Para testar, chame a função passando uma lista: <code>somarPares([3, 4, 7, 10])</code> deve dar 14.</p>
+<div class="callout">Quer ver uma função somando os pares passo a passo? Abra a aba <a href="#debug/somarPares">Debug com o programa somarPares</a>.</div>`,
     activities:[
       {q:'O que <code>dobro(5)</code> devolve?', code:'function dobro(n) {\n  return n * 2;\n}', type:'input', a:'10', hint:'A caixa n recebe 5. A função faz n * 2.'},
       {q:'Qual linha faz a função <b>entregar</b> o resultado para quem chamou?', type:'choice', o:['console.log(total)','return total','let total = 0'], a:1, hint:'console.log só mostra. Qual palavra entrega?'},
       {q:'Quanto vale <code>soma(2, 3) + 1</code>?', code:'function soma(a, b) {\n  return a + b;\n}', type:'input', a:'6', hint:'Primeiro a função devolve 2 + 3. Depois some 1.'},
       {q:'Quanto vale <code>r</code>?', code:'function f(x) {\n  console.log(x * 2);\n}\nconst r = f(3);', type:'choice', o:['6','undefined','3'], a:1, hint:'A função mostra 6 na tela, mas não tem return. O que ela devolve?'},
-      {q:'Teste a sua <code>sumEvens</code> de verdade, no Console.', type:'multi', guide:['Escreva a sua função <code>sumEvens</code> (veja "Sua missão" na Explicação).','Abra o Console: aperte <b>F12</b> e clique na aba <b>Console</b>.','Cole a função inteira no Console e aperte <b>Enter</b>. Pode aparecer <code>undefined</code>, é normal.','Para cada linha abaixo, clique em <b>Copiar</b>, cole no Console, aperte Enter e escreva aqui o número que apareceu.'], fields:['sumEvens([3, 4, 7, 10])','sumEvens([1, 3, 5])','sumEvens([2, 2, 5])'], a:['14','0','4'], hint:'Se apareceu um erro vermelho, leia a mensagem: ela diz a linha do problema. Se o número não bater, confira se o return está fora do for.'}
+      {q:'Teste a sua <code>somarPares</code> de verdade, no Console.', type:'multi', guide:['Escreva a sua função <code>somarPares</code> (veja "Sua missão" na Explicação).','Abra o Console: aperte <b>F12</b> e clique na aba <b>Console</b>.','Cole a função inteira no Console e aperte <b>Enter</b>. Pode aparecer <code>undefined</code>, é normal.','Para cada linha abaixo, clique em <b>Copiar</b>, cole no Console, aperte Enter e escreva aqui o número que apareceu.'], fields:['somarPares([3, 4, 7, 10])','somarPares([1, 3, 5])','somarPares([2, 2, 5])'], a:['14','0','4'], hint:'Se apareceu um erro vermelho, leia a mensagem: ela diz a linha do problema. Se o número não bater, confira se o return está fora do for.'}
     ],
     exam:{pass:4, q:[
       {q:'O que aparece no Console?', code:'function triplo(n) {\n  return n * 3;\n}\nconsole.log(triplo(4));', type:'input', a:'12'},
       {q:'O que o <code>return</code> faz?', type:'choice', o:['Mostra o valor no Console','Entrega o valor para quem chamou a função','Cria uma variável nova'], a:1},
       {q:'O que <code>f([1, 2, 3])</code> devolve?', code:'function f(lista) {\n  let t = 0;\n  for (const x of lista) {\n    t += x;\n  }\n  return t;\n}', type:'input', a:'6'},
       {q:'O que <code>g(7)</code> devolve?', code:"function g(n) {\n  if (n % 2 === 0) {\n    return 'par';\n  }\n  return 'ímpar';\n}", type:'choice', o:["'par'","'ímpar'",'undefined'], a:1},
-      {q:'Usando a sua <code>sumEvens</code>, quanto dá <code>sumEvens([6, 1, 2])</code>?', type:'input', a:'8'}
+      {q:'Usando a sua <code>somarPares</code>, quanto dá <code>somarPares([6, 1, 2])</code>?', type:'input', a:'8'}
     ]}
   }
 };
@@ -673,7 +675,7 @@ function renderLesson(id){
   if(step===3){
     if(exam && exam.pass){
       pane.innerHTML = `<div class="result pass" style="margin-top:0"><h3>Prova aprovada: ${exam.score} de ${L.exam.q.length}</h3>
-        <p>Agora me mande o código da sua <code>sumEvens</code> no chat. Eu confiro, salvo no GitHub e a próxima janela da cidade acende.</p>
+        <p>Agora me mande o código da sua <code>somarPares</code> no chat. Eu confiro, salvo no GitHub e a próxima janela da cidade acende.</p>
         <p style="margin-top:12px"><button class="btn ghost" id="retake">Refazer a prova</button></p></div>`;
       document.getElementById('retake').onclick = ()=>{store.set(m.id+':exam', null); renderLesson(m.id)};
       return;
@@ -717,8 +719,8 @@ const PRESETS = {
     '  }',
     '  <span class="k">return</span> total;',
     '}'], odd:7},
-  sumEvens:{label:'sumEvens (missão B6)', list:'3, 4, 7, 10', lines:[
-    '<span class="k">function</span> <span class="f">sumEvens</span>(lista) {',
+  somarPares:{label:'somarPares (missão B6)', list:'3, 4, 7, 10', lines:[
+    '<span class="k">function</span> <span class="f">somarPares</span>(lista) {',
     '  <span class="k">let</span> total = <span class="num">0</span>;',
     '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
     '    <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
