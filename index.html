@@ -467,26 +467,34 @@ const TOUR_B6 = [
    say:'Resumindo. Function cria a máquina. A lista entre parênteses é a entrada. O return é a saída. Agora é a sua vez. Escreva essa função no Console e teste com a lista três, quatro, sete e dez. Tem que dar catorze.'}
 ];
 
-const tour = {i:0, playing:false, steps:null};
+const tour = {i:0, playing:false, steps:null, audio:null, el:null};
 function tourVoice(){
   const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
   const pt = vs.filter(v=>/^pt[-_]BR/i.test(v.lang));
   return pt.find(v=>/google|francisca|natural|online/i.test(v.name)) || pt[0] || vs.find(v=>/^pt/i.test(v.lang)) || null;
 }
+function tourNext(){
+  if(!tour.playing) return;
+  if(tour.i < tour.steps.length-1){ tour.i++; tourDraw(); tourSpeak(); }
+  else { tour.playing = false; tourDraw(); }
+}
 function tourSpeak(){
+  if(tour.audio){
+    // Recorded neural voice (pt-BR-AntonioNeural, made with edge-tts)
+    if(!tour.el){ tour.el = new Audio(); tour.el.onended = tourNext; }
+    tour.el.src = `${tour.audio}${String(tour.i+1).padStart(2,'0')}.mp3`;
+    tour.el.play().catch(()=>{ tour.playing = false; tourDraw(); });
+    return;
+  }
   if(!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(tour.steps[tour.i].say);
   u.lang = 'pt-BR'; u.rate = 0.95;
   const v = tourVoice(); if(v) u.voice = v;
-  u.onend = ()=>{
-    if(!tour.playing) return;
-    if(tour.i < tour.steps.length-1){ tour.i++; tourDraw(); tourSpeak(); }
-    else { tour.playing = false; tourDraw(); }
-  };
+  u.onend = tourNext;
   speechSynthesis.speak(u);
 }
-function tourStop(){ tour.playing = false; if(window.speechSynthesis) speechSynthesis.cancel(); }
+function tourStop(){ tour.playing = false; if(tour.el) tour.el.pause(); if(window.speechSynthesis) speechSynthesis.cancel(); }
 function tourDraw(){
   const box = document.getElementById('tour'); if(!box) return;
   const s = tour.steps[tour.i], n = tour.steps.length;
@@ -502,10 +510,11 @@ function tourDraw(){
   play.textContent = tour.playing ? 'Pausar' : (tour.i===0 ? 'Ouvir explicação' : 'Ouvir daqui');
   play.setAttribute('aria-pressed', tour.playing);
 }
-function tourMount(steps){
-  tour.steps = steps; tour.i = 0; tour.playing = false;
+function tourMount(steps, audio){
+  tourStop();
+  tour.steps = steps; tour.i = 0; tour.playing = false; tour.audio = audio || null;
   const box = document.getElementById('tour'); if(!box) return;
-  const hasVoice = !!window.speechSynthesis;
+  const hasVoice = !!(tour.audio || window.speechSynthesis);
   box.innerHTML = `<div class="tour-top"><span class="tour-badge">Tutorial com áudio</span><span class="tour-n"></span></div>
     <h3 class="tour-t"></h3>
     <pre class="code tour-code" aria-live="off"></pre>
@@ -517,8 +526,8 @@ function tourMount(steps){
       <button type="button" class="btn ghost" data-t="next">Próximo</button>
     </div>`;
   if(!hasVoice) box.insertAdjacentHTML('beforeend','<button data-t="play" hidden></button>');
-  box.querySelector('[data-t="prev"]').onclick = ()=>{ tour.i--; tourDraw(); if(tour.playing) tourSpeak(); };
-  box.querySelector('[data-t="next"]').onclick = ()=>{ tour.i++; tourDraw(); if(tour.playing) tourSpeak(); };
+  box.querySelector('[data-t="prev"]').onclick = ()=>{ if(tour.el) tour.el.pause(); tour.i--; tourDraw(); if(tour.playing) tourSpeak(); };
+  box.querySelector('[data-t="next"]').onclick = ()=>{ if(tour.el) tour.el.pause(); tour.i++; tourDraw(); if(tour.playing) tourSpeak(); };
   box.querySelector('[data-t="play"]').onclick = ()=>{
     if(tour.playing){ tourStop(); tourDraw(); return; }
     tour.playing = true; tourDraw(); tourSpeak();
@@ -530,7 +539,7 @@ window.addEventListener('hashchange', tourStop);
 /* ---------- Lessons (written as you reach them) ---------- */
 const LESSONS = {
   B6:{
-    tour: TOUR_B6,
+    tour: TOUR_B6, tourAudio: 'audio/b6/',
     explain:`
 <p>Até agora seu código rodava solto no Console. Uma <b>função</b> é um pedaço de código com nome, que você pode usar quantas vezes quiser. Pense numa máquina: você entrega algo, ela trabalha e devolve um resultado.</p>
 <pre class="code"><span class="k">function</span> <span class="f">dobro</span>(n) {
@@ -782,7 +791,7 @@ function renderLesson(id){
   if(step===1){
     pane.innerHTML = (L.tour ? `<p class="lead" style="margin-top:0">Comece por aqui: aperte <b>Ouvir explicação</b> e acompanhe o código mudando. Pode pausar e voltar quando quiser.</p><div class="tour" id="tour"></div><h2 class="tour-after">Explicação por escrito</h2>` : '')
       + `<div class="prose">${L.explain}</div><p style="margin-top:24px"><button class="btn" id="toAct">Ir para as atividades</button></p>`;
-    if(L.tour) tourMount(L.tour);
+    if(L.tour) tourMount(L.tour, L.tourAudio);
     document.getElementById('toAct').onclick = ()=>{tourStop(); lessonStep[m.id]=2; renderLesson(m.id)};
   }
   if(step===2){
