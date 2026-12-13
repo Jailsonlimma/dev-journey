@@ -142,6 +142,30 @@ ol.todo li{margin-top:8px}
 .tour-ctl button:disabled{opacity:.4;cursor:not-allowed}
 .tour-novoice{color:var(--faint);font-size:15px}
 .tour-after{margin-top:32px;font-size:20px}
+.lab2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.ed-t{font-size:14px;font-weight:700;color:var(--lamp);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.ed-t span{color:var(--faint);font-weight:400}
+.ed-wrap{display:flex;background:var(--night);font-family:var(--mono);font-size:15px;line-height:24px;box-shadow:0 0 0 2px var(--panel2) inset}
+.ed-gut{flex:none;width:58px;padding:10px 0;background:var(--deep);color:var(--faint);user-select:none}
+.ed-gut div{height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 6px}
+.ed-gut .ic{width:18px;text-align:center;font-weight:700}
+.ic.g{color:var(--grass)}.ic.y{color:var(--lamp)}.ic.r{color:var(--red)}
+.ed-body{position:relative;flex:1;min-width:0}
+.ed-bg{position:absolute;left:0;right:0;top:0;padding:10px 0;pointer-events:none}
+.ed-bg div{height:24px;transition:background .6s}
+.ed-bg .g{background:rgba(95,217,154,.10)}.ed-bg .y{background:rgba(255,200,87,.10)}.ed-bg .r{background:rgba(255,138,138,.10)}
+.ed-bg .flash.g{background:rgba(95,217,154,.45);transition:none}
+.ed-bg .flash.r{background:rgba(255,138,138,.35);transition:none}
+textarea.ed{position:relative;display:block;width:100%;padding:10px 12px;margin:0;background:transparent;color:var(--text);border:0;resize:none;font:inherit;line-height:24px;white-space:pre;overflow-x:auto;overflow-y:hidden;tab-size:2;outline:none;caret-color:var(--lamp)}
+.ed-wrap:focus-within{box-shadow:0 0 0 2px var(--moon) inset}
+.ed-con{background:var(--deep);padding:10px 12px;font-family:var(--mono);font-size:14px;line-height:1.6;min-height:120px;box-shadow:0 0 0 2px var(--panel2) inset}
+.ed-con .ln2{padding:4px 0;border-bottom:1px solid var(--panel2);display:flex;gap:8px;align-items:baseline}
+.ed-con .ln2:last-child{border-bottom:0}
+.ed-con .ok{color:var(--grass)}.ed-con .no{color:var(--red)}.ed-con .mut{color:var(--faint)}
+.ed-con .log{color:var(--muted)}
+.ed-legend{margin-top:8px;font-size:14px;color:var(--faint);display:flex;gap:14px;flex-wrap:wrap}
+.ed-run{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:720px){.lab2{grid-template-columns:1fr}}
 .callout{margin-top:16px;padding:14px 16px;background:var(--deep);box-shadow:inset 4px 0 0 var(--lamp)}
 .q{padding:18px 0;border-bottom:2px solid var(--panel2)}
 .q:last-of-type{border-bottom:0}
@@ -600,7 +624,12 @@ quantos += <span class="num">1</span>; <span class="c">// soma 1, sempre</span><
       {q:'Qual pergunta testa se <code>x</code> é <b>ímpar</b>?', type:'choice', o:['x % 2 === 0','x % 2 === 1','x / 2 === 1'], a:1, hint:'Par tem resto 0. Ímpar tem resto…'},
       {q:'O que aparece no Console?', code:'let c = 0;\nfor (const x of [5, 6, 7]) {\n  if (x % 2 === 1) {\n    c += 1;\n  }\n}\nconsole.log(c);', type:'input', a:'2', hint:'Quais desses são ímpares? Cada um soma 1 no c.'},
       {q:'Com a lista <code>[10, 20]</code>, <code>c += 1</code> em cada volta. Quanto vale <code>c</code> no final?', type:'input', a:'2', hint:'Não importa o tamanho do número. Duas voltas, dois risquinhos.'},
-      {q:'Teste a sua <code>contarImpares</code> de verdade, no Console.', type:'multi', guide:['Complete o molde (veja "Sua missão" na Explicação).','Abra o Console: <b>F12</b> e aba <b>Console</b>.','Cole a função inteira e aperte <b>Enter</b>.','Para cada linha abaixo, clique em <b>Copiar</b>, cole no Console, aperte Enter e escreva aqui o número.'], fields:['contarImpares([3, 4, 7, 10])','contarImpares([2, 4, 6])','contarImpares([1, 1, 1])'], a:['2','0','3'], hint:'Se deu 10 na primeira, você está somando (+= x) em vez de contar (+= 1).'}
+      {q:'Escreva a sua <code>contarImpares</code> aqui mesmo.', type:'code', fn:'contarImpares',
+        guide:['Escreva no editor, linha por linha. O <b>Enter</b> já faz o recuo (os espaços do começo) sozinho.','Cada linha ganha <b class="ic g">✓</b>, <b class="ic y">○</b> ou <b class="ic r">✗</b> enquanto você digita.','Quando terminar, aperte <b>Rodar testes</b>. O Console ao lado mostra se deu certo.'],
+        start:'function contarImpares(lista) {\n  ',
+        model:[['function contarImpares(lista) {'],['let quantos = 0'],['for (const x of lista) {','for (let x of lista) {'],['if (x % 2 === 1) {','if (x % 2 == 1) {','if (x % 2 !== 0) {','if (x % 2 != 0) {'],['quantos += 1','quantos++','quantos = quantos + 1'],['}'],['}'],['return quantos'],['}']],
+        tests:[[[3,4,7,10],2],[[2,4,6],0],[[1,1,1],3]],
+        hint:'Olhe as linhas com ✗ ou ○ e compare com o molde da Explicação. Se deu 10 em vez de 2, você está somando (+= x) em vez de contar (+= 1).'}
     ],
     exam:{pass:4, q:[
       {q:'O que aparece no Console?', code:'let c = 0;\nfor (const x of [1, 2, 3, 4, 5]) {\n  if (x % 2 === 1) {\n    c += 1;\n  }\n}\nconsole.log(c);', type:'input', a:'3'},
@@ -808,6 +837,125 @@ function renderPass(scroll){
 document.getElementById('prev').onclick = ()=>{const b=document.getElementById('cards'); b.scrollBy({left:-b.clientWidth*.8,behavior:'smooth'})};
 document.getElementById('fwd').onclick = ()=>{const b=document.getElementById('cards'); b.scrollBy({left:b.clientWidth*.8,behavior:'smooth'})};
 
+/* ---------- Code editor with per-line feedback + mini console ---------- */
+const edState = {};
+let audioCtx = null;
+function beep(kind){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = kind==='ok' ? [660,880] : kind==='win' ? [523,659,784,1047] : [220,165];
+    notes.forEach((f,k)=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + k*0.09;
+      o.type = kind==='no' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+0.18);
+    });
+  }catch(e){}
+}
+const normLine = l => l.replace(/\s+/g,'').replace(/;+$/,'').replace(/"/g,"'");
+function similarity(a,b){
+  if(!a.length && !b.length) return 1;
+  const d = Array.from({length:a.length+1},(_,i)=>[i]);
+  for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return 1 - d[a.length][b.length]/Math.max(a.length,b.length);
+}
+function edHTML(item,i,prefix){
+  const id = prefix+i;
+  return (item.guide?`<ol class="guide">${item.guide.map(g=>`<li>${g}</li>`).join('')}</ol>`:'') +
+  `<div class="lab2">
+    <div><div class="ed-t">Seu código <span>cada linha é conferida enquanto você digita</span></div>
+      <div class="ed-wrap"><div class="ed-gut" id="${id}_gut"></div>
+        <div class="ed-body"><div class="ed-bg" id="${id}_bg"></div>
+        <textarea class="ed" id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div></div>
+      <div class="ed-legend"><span><b class="ic g">✓</b> linha certa</span><span><b class="ic y">○</b> quase, confira</span><span><b class="ic r">✗</b> linha diferente</span></div>
+      <div class="ed-run"><button type="button" class="btn" id="${id}_run">Rodar testes</button><button type="button" class="btn ghost" id="${id}_reset">Recomeçar</button></div>
+    </div>
+    <div><div class="ed-t">Console <span>resultado dos testes</span></div>
+      <div class="ed-con" id="${id}_con" aria-live="polite"><div class="mut">Escreva a função e aperte <b>Rodar testes</b>.</div></div></div>
+  </div>`;
+}
+function edCheckLines(item,id,silent){
+  const ta = document.getElementById(id); if(!ta) return;
+  const lines = ta.value.split('\n');
+  const st = edState[id] = edState[id] || {marks:[]};
+  let k = 0; const marks = [];
+  lines.forEach((l,n)=>{
+    const t = normLine(l);
+    if(!t){ marks[n]=''; return; }
+    const variants = item.model[k];
+    if(!variants){ marks[n]=''; k++; return; }
+    const vs = variants.map(normLine);
+    marks[n] = vs.includes(t) ? 'g' : Math.max(...vs.map(v=>similarity(t,v))) >= 0.6 ? 'y' : 'r';
+    k++;
+  });
+  const turnedGreen = marks.map((m,n)=>m==='g' && st.marks[n]!=='g');
+  const icon = {g:'✓',y:'○',r:'✗'};
+  document.getElementById(id+'_gut').innerHTML = lines.map((_,n)=>`<div><span>${n+1}</span><span class="ic ${marks[n]||''}">${icon[marks[n]]||''}</span></div>`).join('');
+  document.getElementById(id+'_bg').innerHTML = lines.map((_,n)=>`<div class="${marks[n]||''}${turnedGreen[n]?' flash':''}"></div>`).join('');
+  if(!silent && turnedGreen.some(Boolean)) beep('ok');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(`#${id}_bg .flash`).forEach(d=>d.classList.remove('flash'))));
+  st.marks = marks; st.lines = lines;
+  ta.style.height = (lines.length*24+24)+'px';
+}
+function edMount(item,i,prefix,saved){
+  const id = prefix+i, ta = document.getElementById(id); if(!ta) return;
+  ta.value = saved != null ? saved : (item.start||'');
+  let timer;
+  ta.addEventListener('input',()=>{ clearTimeout(timer); timer = setTimeout(()=>edCheckLines(item,id),350); edState[id].pass=false; });
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){ e.preventDefault(); ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end'); ta.dispatchEvent(new Event('input',{bubbles:true})); }
+    if(e.key==='Enter'){
+      const before = ta.value.slice(0,ta.selectionStart), cur = before.split('\n').pop();
+      let ind = (cur.match(/^\s*/)||[''])[0]; if(/\{\s*$/.test(cur)) ind += '  ';
+      e.preventDefault(); ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end'); ta.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+  });
+  document.getElementById(id+'_run').onclick = ()=>edRun(item,id,true);
+  document.getElementById(id+'_reset').onclick = ()=>{ ta.value = item.start||''; edState[id]={marks:[]}; edCheckLines(item,id,true); ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); };
+  edState[id] = {marks:[]};
+  edCheckLines(item,id,true);
+}
+function ptError(e){
+  const m = String(e && e.message || e);
+  let r;
+  if(e instanceof SyntaxError) return 'Erro de escrita (sintaxe). Confira: <b>function</b> com "c" e "t", chaves { } fechando, parênteses ( ) e vírgulas.';
+  if((r = m.match(/^(\w+) is not defined/))) return `Não existe nada chamado <code>${esc(r[1])}</code>. Confira se o nome está escrito igual em todo lugar.`;
+  if(/is not a function/.test(m)) return 'Você chamou algo como função, mas não é uma função. Confira o nome.';
+  if(/is not iterable/.test(m)) return 'O <code>for</code> recebeu algo que não é lista. Confira o nome depois do <code>of</code>.';
+  return esc(m);
+}
+function edRun(item,id,sound){
+  const ta = document.getElementById(id), con = document.getElementById(id+'_con'); if(!ta) return false;
+  const logs = [], fakeConsole = {log:(...a)=>logs.push(a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))};
+  let fn, out = '', pass = false;
+  try{
+    fn = new Function('console', `"use strict";\n${ta.value}\n;return typeof ${item.fn}==='function' ? ${item.fn} : undefined;`)(fakeConsole);
+  }catch(e){
+    con.innerHTML = `<div class="ln2 no">✗ ${ptError(e)}</div>`; if(sound) beep('no'); edState[id].pass=false; return false;
+  }
+  if(typeof fn!=='function'){
+    con.innerHTML = `<div class="ln2 no">✗ Não achei a função <code>${esc(item.fn)}</code>. Confira se a primeira linha é <code>function ${esc(item.fn)}(lista) {</code></div>`; if(sound) beep('no'); edState[id].pass=false; return false;
+  }
+  let right = 0;
+  out = item.tests.map(([arg,want])=>{
+    const call = `${item.fn}(${JSON.stringify(arg).replace(/,/g,', ')})`;
+    let got, err;
+    try{ got = fn(arg.slice()); }catch(e){ err = ptError(e); }
+    const ok = !err && got===want; if(ok) right++;
+    return `<div class="ln2 ${ok?'ok':'no'}"><span>${ok?'✓':'✗'}</span><span><code style="color:inherit">${esc(call)}</code> → ${err?err:esc(got===undefined?'undefined':JSON.stringify(got))}${ok?'':` <span class="mut">(esperado: ${esc(want)})</span>`}</span></div>`;
+  }).join('');
+  pass = right===item.tests.length;
+  const logHtml = logs.length ? `<div class="ln2 log"><span>›</span><span>console.log: ${logs.map(esc).join(' · ')}</span></div>` : '';
+  const sum = pass ? `<div class="ln2 ok"><b>Todos os testes passaram!</b></div>`
+    : `<div class="ln2 ${right?'':'no'}" style="${right?'color:var(--lamp)':''}"><b>${right} de ${item.tests.length} testes passaram.</b>${!right && item.tests.length? '':''}</div>`;
+  con.innerHTML = out + logHtml + sum;
+  if(sound) beep(pass ? 'win' : right ? 'ok' : 'no');
+  edState[id].pass = pass;
+  return pass;
+}
+
 /* ---------- Aula ---------- */
 let lessonStep = {};
 function qHTML(item, i, prefix){
@@ -815,6 +963,7 @@ function qHTML(item, i, prefix){
   let ans = '';
   if(item.type==='input') ans = `<div class="answer"><input class="field" id="${prefix}${i}" aria-label="Sua resposta" autocomplete="off"></div>`;
   if(item.type==='choice') ans = `<div class="opts" role="radiogroup">${item.o.map((o,k)=>`<label class="opt"><input type="radio" name="${prefix}${i}" value="${k}"><code style="color:var(--text)">${esc(o)}</code></label>`).join('')}</div>`;
+  if(item.type==='code') ans = edHTML(item,i,prefix);
   if(item.type==='multi') ans = (item.guide?`<ol class="guide">${item.guide.map(g=>`<li>${g}</li>`).join('')}</ol>`:'') +
     `<div class="calls">${item.fields.map((f,k)=>`<div class="call"><code>${esc(f)}</code><button type="button" class="copy" data-copy="${esc(f)}">Copiar</button><input class="field" id="${prefix}${i}_${k}" placeholder="número" aria-label="Resultado de ${esc(f)}" autocomplete="off"></div>`).join('')}</div>`;
   return `<div class="q"><div class="qt">${i+1}. ${item.q}</div>${code}${ans}<div class="answer"><span class="fb" id="${prefix}fb${i}" aria-live="polite"></span></div><div class="hint" id="${prefix}h${i}" hidden></div></div>`;
@@ -823,9 +972,11 @@ function readAnswer(item,i,prefix){
   if(item.type==='input') return document.getElementById(prefix+i).value.trim().replace(/^['"]|['"]$/g,'');
   if(item.type==='choice'){ const c = document.querySelector(`input[name="${prefix}${i}"]:checked`); return c ? +c.value : null; }
   if(item.type==='multi') return item.fields.map((_,k)=>document.getElementById(`${prefix}${i}_${k}`).value.trim());
+  if(item.type==='code'){ const t = document.getElementById(prefix+i).value.trim(); if(!t || t===(item.start||'').trim()) return ''; return edRun(item,prefix+i,false) ? 'ok' : 'no'; }
 }
 function isRight(item,v){
   if(item.type==='multi') return v.every((x,k)=>x===item.a[k]);
+  if(item.type==='code') return v==='ok';
   return v!==null && v!=='' && String(v)===String(item.a);
 }
 function isEmpty(item,v){ return item.type==='multi' ? v.some(x=>x==='') : (v===null || v===''); }
@@ -870,6 +1021,15 @@ function renderLesson(id){
     pane.innerHTML = `<p class="lead" style="margin-top:0">Treino sem nota. Erre à vontade: cada resposta errada mostra uma pista.</p>
       ${L.activities.map((a,i)=>qHTML(a,i,'a')).join('')}
       <p style="margin-top:20px"><button class="btn" id="checkAct">Conferir respostas</button></p><div id="actRes"></div>`;
+    const dkey = m.id+':draft', draft = store.get(dkey) || {};
+    pane.querySelectorAll('input.field').forEach(f=>{ if(draft[f.id]!=null) f.value = draft[f.id]; });
+    pane.querySelectorAll('input[type=radio]').forEach(r=>{ if(draft[r.name]!=null && String(draft[r.name])===r.value) r.checked = true; });
+    L.activities.forEach((a,i)=>{ if(a.type==='code') edMount(a,i,'a',draft['a'+i]); });
+    pane.addEventListener('input', e=>{
+      const t = e.target, d = store.get(dkey) || {};
+      if(t.type==='radio') d[t.name] = t.value; else if(t.id) d[t.id] = t.value;
+      store.set(dkey, d);
+    });
     document.getElementById('checkAct').onclick = ()=>{
       let right = 0;
       L.activities.forEach((a,i)=>{
@@ -898,6 +1058,7 @@ function renderLesson(id){
     pane.innerHTML = `<p class="lead" style="margin-top:0">Sem pistas agora. Para passar: ${L.exam.pass} de ${L.exam.q.length} certas. Pode usar o Console para testar.</p>
       ${L.exam.q.map((a,i)=>qHTML(a,i,'e')).join('')}
       <p style="margin-top:20px"><button class="btn" id="sendExam">Entregar prova</button></p><div id="examRes"></div>`;
+    L.exam.q.forEach((a,i)=>{ if(a.type==='code') edMount(a,i,'e'); });
     document.getElementById('sendExam').onclick = ()=>{
       const vals = L.exam.q.map((a,i)=>readAnswer(a,i,'e'));
       const missing = vals.findIndex((v,i)=>isEmpty(L.exam.q[i],v));
