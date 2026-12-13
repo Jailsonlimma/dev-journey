@@ -625,8 +625,8 @@ quantos += <span class="num">1</span>; <span class="c">// soma 1, sempre</span><
       {q:'O que aparece no Console?', code:'let c = 0;\nfor (const x of [5, 6, 7]) {\n  if (x % 2 === 1) {\n    c += 1;\n  }\n}\nconsole.log(c);', type:'input', a:'2', hint:'Quais desses são ímpares? Cada um soma 1 no c.'},
       {q:'Com a lista <code>[10, 20]</code>, <code>c += 1</code> em cada volta. Quanto vale <code>c</code> no final?', type:'input', a:'2', hint:'Não importa o tamanho do número. Duas voltas, dois risquinhos.'},
       {q:'Escreva a sua <code>contarImpares</code> aqui mesmo.', type:'code', fn:'contarImpares',
-        guide:['Escreva no editor, linha por linha. O <b>Enter</b> já faz o recuo (os espaços do começo) sozinho.','Cada linha ganha <b class="ic g">✓</b>, <b class="ic y">○</b> ou <b class="ic r">✗</b> enquanto você digita.','Quando terminar, aperte <b>Rodar testes</b>. O Console ao lado mostra se deu certo.'],
-        start:'function contarImpares(lista) {\n  ',
+        guide:['Escreva no editor, linha por linha. O <b>Enter</b> já faz o recuo (os espaços do começo) sozinho.','Cada linha ganha <b class="ic g">✓</b>, <b class="ic y">○</b> ou <b class="ic r">✗</b> enquanto você digita. Os nomes das caixas são livres: <code>quantos</code>, <code>total</code> ou <code>c</code>, tanto faz, desde que você use o mesmo nome até o fim.','Quando terminar, aperte <b>Rodar testes</b>. O Console ao lado mostra se deu certo.'],
+        start:'function contarImpares(lista) {\n  ', free:['lista','x','quantos'],
         model:[['function contarImpares(lista) {'],['let quantos = 0'],['for (const x of lista) {','for (let x of lista) {'],['if (x % 2 === 1) {','if (x % 2 == 1) {','if (x % 2 !== 0) {','if (x % 2 != 0) {'],['quantos += 1','quantos++','quantos = quantos + 1'],['}'],['}'],['return quantos'],['}']],
         tests:[[[3,4,7,10],2],[[2,4,6],0],[[1,1,1],3]],
         hint:'Olhe as linhas com ✗ ou ○ e compare com o molde da Explicação. Se deu 10 em vez de 2, você está somando (+= x) em vez de contar (+= 1).'}
@@ -852,7 +852,31 @@ function beep(kind){
     });
   }catch(e){}
 }
-const normLine = l => l.replace(/\s+/g,'').replace(/;+$/,'').replace(/"/g,"'");
+// Keep one space only between two words, so names can still be told apart.
+const normLine = l => l.trim().replace(/\s+/g,' ').replace(/ ?([^\w$ ]) ?/g,'$1').replace(/;+$/,'').replace(/"/g,"'");
+const JS_WORDS = new Set(['let','const','var','for','of','in','if','else','return','function','while','true','false']);
+const reEsc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// Variable names are the learner's choice: names listed in item.free can be anything,
+// as long as the same name is used everywhere after it first appears.
+function matchLine(t, variant, free, binds){
+  const parts = variant.split(/([A-Za-z_$][\w$]*)/);
+  const seen = {};
+  let rx = '^';
+  parts.forEach((p,k)=>{
+    if(k%2===0){ rx += reEsc(p); return; }
+    if(free.includes(p)){
+      if(binds[p]) rx += reEsc(binds[p]);
+      else if(seen[p]) rx += `\\k<${p}>`;
+      else { seen[p]=1; rx += `(?<${p}>[A-Za-z_$][\\w$]*)`; }
+    } else rx += reEsc(p);
+  });
+  const m = t.match(new RegExp(rx+'$'));
+  if(!m) return null;
+  const g = m.groups || {};
+  if(Object.values(g).some(v=>JS_WORDS.has(v))) return null;
+  return {...binds, ...g};
+}
+const applyBinds = (v,binds) => v.replace(/[A-Za-z_$][\w$]*/g, w => binds[w] || w);
 function similarity(a,b){
   if(!a.length && !b.length) return 1;
   const d = Array.from({length:a.length+1},(_,i)=>[i]);
@@ -880,14 +904,17 @@ function edCheckLines(item,id,silent){
   const ta = document.getElementById(id); if(!ta) return;
   const lines = ta.value.split('\n');
   const st = edState[id] = edState[id] || {marks:[]};
-  let k = 0; const marks = [];
+  let k = 0, binds = {}; const marks = [], free = item.free || [];
   lines.forEach((l,n)=>{
     const t = normLine(l);
     if(!t){ marks[n]=''; return; }
     const variants = item.model[k];
     if(!variants){ marks[n]=''; k++; return; }
     const vs = variants.map(normLine);
-    marks[n] = vs.includes(t) ? 'g' : Math.max(...vs.map(v=>similarity(t,v))) >= 0.6 ? 'y' : 'r';
+    let hit = null;
+    for(const v of vs){ hit = matchLine(t, v, free, binds); if(hit) break; }
+    if(hit){ binds = hit; marks[n] = 'g'; }
+    else marks[n] = Math.max(...vs.map(v=>similarity(t, applyBinds(v,binds)))) >= 0.6 ? 'y' : 'r';
     k++;
   });
   const turnedGreen = marks.map((m,n)=>m==='g' && st.marks[n]!=='g');
