@@ -123,6 +123,25 @@ ol.todo li{margin-top:8px}
 .howto ol{margin-left:20px}
 .howto li{margin-top:4px}
 @media (max-width:720px){.ba{grid-template-columns:1fr}.call{grid-template-columns:1fr auto}.call code{grid-column:1/-1}}
+.tour{background:var(--deep);padding:18px 20px;margin-top:14px;box-shadow:inset 0 0 0 2px var(--edge)}
+.tour-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--faint)}
+.tour-badge{background:var(--lamp);color:var(--deep);font-weight:700;padding:3px 10px}
+.tour-t{margin-top:10px;font-size:22px}
+.tour-code{background:var(--night);padding:10px 0}
+.tour-code .tl{padding:0 16px;min-height:1.55em;transition:background .25s,opacity .25s}
+.tour-code .tl.on{background:var(--panel2);box-shadow:inset 4px 0 0 var(--lamp)}
+.tour-code:has(.on) .tl:not(.on){opacity:.45}
+.tour-code .tl.off{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;opacity:1}
+.tour-say{margin-top:14px;font-size:18px;line-height:1.55;min-height:3.1em}
+.tour-say b{color:var(--lamp)}
+.tour-dots{display:flex;gap:6px;margin-top:14px}
+.tour-dots i{width:18px;height:6px;background:var(--panel2)}
+.tour-dots i.seen{background:var(--moon)}
+.tour-dots i.cur{background:var(--lamp);width:30px}
+.tour-ctl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.tour-ctl button:disabled{opacity:.4;cursor:not-allowed}
+.tour-novoice{color:var(--faint);font-size:15px}
+.tour-after{margin-top:32px;font-size:20px}
 .callout{margin-top:16px;padding:14px 16px;background:var(--deep);box-shadow:inset 4px 0 0 var(--lamp)}
 .q{padding:18px 0;border-bottom:2px solid var(--panel2)}
 .q:last-of-type{border-bottom:0}
@@ -396,9 +415,122 @@ TIERS.forEach(t=>{const w=t.missions.reduce((n,m)=>n+(m.boss?2:1),0); t.missions
 const ALL = TIERS.flatMap(t=>t.missions.map(m=>({...m,tier:t})));
 const fmtMin = m => m<60 ? `~${m} min` : `~${(m/60).toFixed(m%60?1:0).replace('.',',')} h`;
 
+/* ---------- Narrated walkthrough for B6 (spoken with the browser's own voice) ---------- */
+const T_B5 = [
+  '<span class="k">const</span> lista = [<span class="num">3</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">10</span>];',
+  '<span class="k">let</span> total = <span class="num">0</span>;',
+  '<span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
+  '  <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
+  '    total += x;',
+  '  }',
+  '}',
+  'console.log(total); <span class="c">// 14</span>'
+];
+const T_FN = [
+  '<span class="k">function</span> <span class="f">somarPares</span>(lista) {',
+  '  <span class="k">let</span> total = <span class="num">0</span>;',
+  '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
+  '    <span class="k">if</span> (x % <span class="num">2</span> === <span class="num">0</span>) {',
+  '      total += x;',
+  '    }',
+  '  }',
+  '  <span class="k">return</span> total;',
+  '}'
+];
+const TOUR_B6 = [
+  {code:T_B5, hl:[0,1,2,3,4,5,6,7], t:'Este é o seu código da B5',
+   show:'Ele pega a lista, soma só os números pares e mostra <b>14</b>. Você já fez isso e funcionou.',
+   say:'Este é o código que você fez na missão B5. Ele pega a lista, soma só os números pares, e mostra catorze. Você já sabe fazer isso. Agora a gente só vai guardar esse código dentro de uma caixinha.'},
+  {code:T_B5, hl:[0], t:'O problema',
+   show:'A lista está <b>presa</b> dentro do código. Para somar outra lista, você teria que reescrever tudo.',
+   say:'Olha a primeira linha. A lista está presa dentro do código. Se você quiser somar os pares de outra lista, vai ter que apagar e escrever de novo. A função resolve isso.'},
+  {code:['<span class="k">function</span> <span class="f">somarPares</span>(lista) {','','','}'], hl:[0,3], t:'Passo 1: criar a máquina',
+   show:'<code>function</code> cria a máquina. <code>somarPares</code> é o nome dela. <code>(lista)</code> é a <b>porta de entrada</b>: a lista entra por ali.',
+   say:'Passo um. Pense na função como uma máquina. A palavra function cria a máquina. Somar pares é o nome dela, você que escolhe. E a lista, entre parênteses, é a porta de entrada. Qualquer lista que você mandar, entra por essa porta.'},
+  {code:T_B5, hl:[0], strike:[0,7], t:'Passo 2: tirar o que não precisa',
+   show:'A linha <code>const lista</code> sai, porque agora a lista chega pela porta. O <code>console.log</code> também sai, vamos trocar por outra coisa.',
+   say:'Passo dois. A primeira linha, const lista, pode sair. A lista agora chega pela porta de entrada, então não precisa mais escrever ela aqui. A última linha, console ponto log, também sai. Já já você vê o que entra no lugar.'},
+  {code:T_FN.slice(0,7).concat(['','}']), hl:[1,2,3,4,5,6], t:'Passo 3: colocar o código dentro',
+   show:'O <code>let total</code> e o <code>for</code> entram <b>dentro</b> das chaves da função, do jeito que estavam. Nada muda neles.',
+   say:'Passo três. O let total e o for entram dentro das chaves da função, exatamente como estavam. Você não muda nada neles. É o mesmo código que você já fez.'},
+  {code:T_FN, hl:[7], t:'Passo 4: a saída da máquina',
+   show:'<code>return total</code> é a <b>porta de saída</b>: entrega o total para quem chamou. Fica <b>depois</b> do <code>for</code>, quando a soma já terminou.',
+   say:'Passo quatro. No final, a gente escreve return total. O return é a porta de saída da máquina. Ele entrega o resultado para quem pediu. Repare que ele fica depois do for, fora dele, porque só dá para entregar o total quando a soma terminou.'},
+  {code:T_FN.concat(['','console.log(<span class="f">somarPares</span>([<span class="num">3</span>, <span class="num">4</span>, <span class="num">7</span>, <span class="num">10</span>])); <span class="c">// 14</span>']), hl:[10], t:'Usando a máquina',
+   show:'Agora você <b>chama</b> a função mandando uma lista. Ela entra pela porta, o <code>for</code> roda, e o <code>return</code> entrega <b>14</b>.',
+   say:'Agora é só usar. Você escreve somar pares e manda a lista entre parênteses. A lista entra pela porta, o for faz a soma, e o return entrega catorze. O console ponto log mostra esse catorze na tela.'},
+  {code:T_FN.concat(['','console.log(<span class="f">somarPares</span>([<span class="num">2</span>, <span class="num">2</span>, <span class="num">5</span>])); <span class="c">// 4</span>','console.log(<span class="f">somarPares</span>([<span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span>])); <span class="c">// 0</span>']), hl:[10,11], t:'A vantagem',
+   show:'Outra lista? É só chamar de novo. <b>Sem reescrever nada.</b> Essa é a graça da função.',
+   say:'E a vantagem é essa. Quer outra lista? É só chamar de novo. Dois, dois e cinco dá quatro. Um, três e cinco dá zero, porque não tem nenhum par. Você não reescreveu nada.'},
+  {code:T_FN, hl:[0,7], t:'Resumo',
+   show:'<b>function</b> cria a máquina · <b>(lista)</b> é a entrada · <b>return</b> é a saída. Agora é sua vez: escreva isso no Console.',
+   say:'Resumindo. Function cria a máquina. A lista entre parênteses é a entrada. O return é a saída. Agora é a sua vez. Escreva essa função no Console e teste com a lista três, quatro, sete e dez. Tem que dar catorze.'}
+];
+
+const tour = {i:0, playing:false, steps:null};
+function tourVoice(){
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const pt = vs.filter(v=>/^pt[-_]BR/i.test(v.lang));
+  return pt.find(v=>/google|francisca|natural|online/i.test(v.name)) || pt[0] || vs.find(v=>/^pt/i.test(v.lang)) || null;
+}
+function tourSpeak(){
+  if(!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(tour.steps[tour.i].say);
+  u.lang = 'pt-BR'; u.rate = 0.95;
+  const v = tourVoice(); if(v) u.voice = v;
+  u.onend = ()=>{
+    if(!tour.playing) return;
+    if(tour.i < tour.steps.length-1){ tour.i++; tourDraw(); tourSpeak(); }
+    else { tour.playing = false; tourDraw(); }
+  };
+  speechSynthesis.speak(u);
+}
+function tourStop(){ tour.playing = false; if(window.speechSynthesis) speechSynthesis.cancel(); }
+function tourDraw(){
+  const box = document.getElementById('tour'); if(!box) return;
+  const s = tour.steps[tour.i], n = tour.steps.length;
+  box.querySelector('.tour-n').textContent = `Passo ${tour.i+1} de ${n}`;
+  box.querySelector('.tour-t').textContent = s.t;
+  box.querySelector('.tour-code').innerHTML = s.code.map((l,k)=>
+    `<div class="tl${s.hl.includes(k)?' on':''}${(s.strike||[]).includes(k)?' off':''}">${l||' '}</div>`).join('');
+  box.querySelector('.tour-say').innerHTML = s.show;
+  box.querySelector('.tour-dots').innerHTML = tour.steps.map((_,k)=>`<i class="${k===tour.i?'cur':k<tour.i?'seen':''}"></i>`).join('');
+  box.querySelector('[data-t="prev"]').disabled = tour.i===0;
+  box.querySelector('[data-t="next"]').disabled = tour.i===n-1;
+  const play = box.querySelector('[data-t="play"]');
+  play.textContent = tour.playing ? 'Pausar' : (tour.i===0 ? 'Ouvir explicação' : 'Ouvir daqui');
+  play.setAttribute('aria-pressed', tour.playing);
+}
+function tourMount(steps){
+  tour.steps = steps; tour.i = 0; tour.playing = false;
+  const box = document.getElementById('tour'); if(!box) return;
+  const hasVoice = !!window.speechSynthesis;
+  box.innerHTML = `<div class="tour-top"><span class="tour-badge">Tutorial com áudio</span><span class="tour-n"></span></div>
+    <h3 class="tour-t"></h3>
+    <pre class="code tour-code" aria-live="off"></pre>
+    <p class="tour-say" aria-live="polite"></p>
+    <div class="tour-dots" aria-hidden="true"></div>
+    <div class="tour-ctl">
+      <button type="button" class="btn ghost" data-t="prev">Anterior</button>
+      ${hasVoice?'<button type="button" class="btn" data-t="play"></button>':'<span class="tour-novoice">Seu navegador não tem voz. Leia o texto de cada passo.</span>'}
+      <button type="button" class="btn ghost" data-t="next">Próximo</button>
+    </div>`;
+  if(!hasVoice) box.insertAdjacentHTML('beforeend','<button data-t="play" hidden></button>');
+  box.querySelector('[data-t="prev"]').onclick = ()=>{ tour.i--; tourDraw(); if(tour.playing) tourSpeak(); };
+  box.querySelector('[data-t="next"]').onclick = ()=>{ tour.i++; tourDraw(); if(tour.playing) tourSpeak(); };
+  box.querySelector('[data-t="play"]').onclick = ()=>{
+    if(tour.playing){ tourStop(); tourDraw(); return; }
+    tour.playing = true; tourDraw(); tourSpeak();
+  };
+  tourDraw();
+}
+window.addEventListener('hashchange', tourStop);
+
 /* ---------- Lessons (written as you reach them) ---------- */
 const LESSONS = {
   B6:{
+    tour: TOUR_B6,
     explain:`
 <p>Até agora seu código rodava solto no Console. Uma <b>função</b> é um pedaço de código com nome, que você pode usar quantas vezes quiser. Pense numa máquina: você entrega algo, ela trabalha e devolve um resultado.</p>
 <pre class="code"><span class="k">function</span> <span class="f">dobro</span>(n) {
@@ -648,8 +780,10 @@ function renderLesson(id){
   const pane = document.getElementById('lpane');
 
   if(step===1){
-    pane.innerHTML = `<div class="prose">${L.explain}</div><p style="margin-top:24px"><button class="btn" id="toAct">Ir para as atividades</button></p>`;
-    document.getElementById('toAct').onclick = ()=>{lessonStep[m.id]=2; renderLesson(m.id)};
+    pane.innerHTML = (L.tour ? `<p class="lead" style="margin-top:0">Comece por aqui: aperte <b>Ouvir explicação</b> e acompanhe o código mudando. Pode pausar e voltar quando quiser.</p><div class="tour" id="tour"></div><h2 class="tour-after">Explicação por escrito</h2>` : '')
+      + `<div class="prose">${L.explain}</div><p style="margin-top:24px"><button class="btn" id="toAct">Ir para as atividades</button></p>`;
+    if(L.tour) tourMount(L.tour);
+    document.getElementById('toAct').onclick = ()=>{tourStop(); lessonStep[m.id]=2; renderLesson(m.id)};
   }
   if(step===2){
     pane.innerHTML = `<p class="lead" style="margin-top:0">Treino sem nota. Erre à vontade: cada resposta errada mostra uma pista.</p>
