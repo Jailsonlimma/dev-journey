@@ -163,6 +163,8 @@ textarea.ed{position:relative;display:block;width:100%;padding:10px 12px;margin:
 .ed-con .ln2:last-child{border-bottom:0}
 .ed-con .ok{color:var(--grass)}.ed-con .no{color:var(--red)}.ed-con .mut{color:var(--faint)}
 .ed-con .log{color:var(--muted)}
+.ed-status{margin-top:8px;font-size:15px;color:var(--lamp)}
+.ed-status:empty{display:none}
 .ed-legend{margin-top:8px;font-size:14px;color:var(--faint);display:flex;gap:14px;flex-wrap:wrap}
 .ed-run{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:720px){.lab2{grid-template-columns:1fr}}
@@ -893,6 +895,7 @@ function edHTML(item,i,prefix){
       <div class="ed-wrap"><div class="ed-gut" id="${id}_gut"></div>
         <div class="ed-body"><div class="ed-bg" id="${id}_bg"></div>
         <textarea class="ed" id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div></div>
+      <div class="ed-status" id="${id}_st" aria-live="polite"></div>
       <div class="ed-legend"><span><b class="ic g">✓</b> linha certa</span><span><b class="ic y">○</b> quase, confira</span><span><b class="ic r">✗</b> linha diferente</span></div>
       <div class="ed-run"><button type="button" class="btn" id="${id}_run">Rodar testes</button><button type="button" class="btn ghost" id="${id}_reset">Recomeçar</button></div>
     </div>
@@ -924,6 +927,10 @@ function edCheckLines(item,id,silent){
   if(!silent && turnedGreen.some(Boolean)) beep('ok');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(`#${id}_bg .flash`).forEach(d=>d.classList.remove('flash'))));
   st.marks = marks; st.lines = lines;
+  const left = item.model.length - k, stEl = document.getElementById(id+'_st');
+  if(stEl) stEl.innerHTML = left>0 && k>0 && !marks.includes('r')
+    ? `○ As linhas até aqui estão certas, mas ${left===1?'falta <b>1 linha</b>':`faltam <b>${left} linhas</b>`} para a função ficar completa. Pense: o que a função precisa fazer depois que o <code>for</code> acaba?`
+    : '';
   ta.style.height = (lines.length*24+24)+'px';
 }
 function edMount(item,i,prefix,saved){
@@ -944,9 +951,18 @@ function edMount(item,i,prefix,saved){
   edState[id] = {marks:[]};
   edCheckLines(item,id,true);
 }
-function ptError(e){
+function countPairs(code,a,b){ let n=0; for(const ch of code){ if(ch===a) n++; if(ch===b) n--; } return n; }
+function ptError(e, code){
   const m = String(e && e.message || e);
   let r;
+  if(e instanceof SyntaxError && code!=null){
+    const br = countPairs(code,'{','}'), pa = countPairs(code,'(',')'), sq = countPairs(code,'[',']');
+    if(br>0) return `Falta fechar ${br===1?'<b>1 chave</b>':`<b>${br} chaves</b>`} <code>}</code>. Toda <code>{</code> que abre precisa de uma <code>}</code> que fecha.`;
+    if(br<0) return `Tem ${-br===1?'uma chave':`${-br} chaves`} <code>}</code> sobrando. Conte as <code>{</code> e as <code>}</code>.`;
+    if(pa>0) return 'Falta fechar um parêntese <code>)</code>.';
+    if(pa<0) return 'Tem um parêntese <code>)</code> sobrando.';
+    if(sq!==0) return 'Os colchetes <code>[ ]</code> não estão fechando certo.';
+  }
   if(e instanceof SyntaxError) return 'Erro de escrita (sintaxe). Confira: <b>function</b> com "c" e "t", chaves { } fechando, parênteses ( ) e vírgulas.';
   if((r = m.match(/^(\w+) is not defined/))) return `Não existe nada chamado <code>${esc(r[1])}</code>. Confira se o nome está escrito igual em todo lugar.`;
   if(/is not a function/.test(m)) return 'Você chamou algo como função, mas não é uma função. Confira o nome.';
@@ -960,10 +976,10 @@ function edRun(item,id,sound){
   try{
     fn = new Function('console', `"use strict";\n${ta.value}\n;return typeof ${item.fn}==='function' ? ${item.fn} : undefined;`)(fakeConsole);
   }catch(e){
-    con.innerHTML = `<div class="ln2 no">✗ ${ptError(e)}</div>`; if(sound) beep('no'); edState[id].pass=false; return false;
+    con.innerHTML = `<div class="ln2 no"><span>✗</span><span>${ptError(e, ta.value)}</span></div>`; if(sound) beep('no'); edState[id].pass=false; return false;
   }
   if(typeof fn!=='function'){
-    con.innerHTML = `<div class="ln2 no">✗ Não achei a função <code>${esc(item.fn)}</code>. Confira se a primeira linha é <code>function ${esc(item.fn)}(lista) {</code></div>`; if(sound) beep('no'); edState[id].pass=false; return false;
+    con.innerHTML = `<div class="ln2 no"><span>✗</span><span>Não achei a função <code>${esc(item.fn)}</code>. Confira se a primeira linha é <code>function ${esc(item.fn)}(lista) {</code></span></div>`; if(sound) beep('no'); edState[id].pass=false; return false;
   }
   let right = 0;
   out = item.tests.map(([arg,want])=>{
@@ -974,10 +990,11 @@ function edRun(item,id,sound){
     return `<div class="ln2 ${ok?'ok':'no'}"><span>${ok?'✓':'✗'}</span><span><code style="color:inherit">${esc(call)}</code> → ${err?err:esc(got===undefined?'undefined':JSON.stringify(got))}${ok?'':` <span class="mut">(esperado: ${esc(want)})</span>`}</span></div>`;
   }).join('');
   pass = right===item.tests.length;
+  const noReturn = !pass && !/\breturn\b/.test(ta.value) ? `<div class="ln2 no"><span>✗</span><span>A função não devolve nada: falta o <code>return</code>, depois do <code>for</code>.</span></div>` : '';
   const logHtml = logs.length ? `<div class="ln2 log"><span>›</span><span>console.log: ${logs.map(esc).join(' · ')}</span></div>` : '';
   const sum = pass ? `<div class="ln2 ok"><b>Todos os testes passaram!</b></div>`
     : `<div class="ln2 ${right?'':'no'}" style="${right?'color:var(--lamp)':''}"><b>${right} de ${item.tests.length} testes passaram.</b>${!right && item.tests.length? '':''}</div>`;
-  con.innerHTML = out + logHtml + sum;
+  con.innerHTML = out + noReturn + logHtml + sum;
   if(sound) beep(pass ? 'win' : right ? 'ok' : 'no');
   edState[id].pass = pass;
   return pass;
