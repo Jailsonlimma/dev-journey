@@ -627,7 +627,7 @@ quantos += <span class="num">1</span>; <span class="c">// soma 1, sempre</span><
       {q:'O que aparece no Console?', code:'let c = 0;\nfor (const x of [5, 6, 7]) {\n  if (x % 2 === 1) {\n    c += 1;\n  }\n}\nconsole.log(c);', type:'input', a:'2', hint:'Quais desses são ímpares? Cada um soma 1 no c.'},
       {q:'Com a lista <code>[10, 20]</code>, <code>c += 1</code> em cada volta. Quanto vale <code>c</code> no final?', type:'input', a:'2', hint:'Não importa o tamanho do número. Duas voltas, dois risquinhos.'},
       {q:'Escreva a sua <code>contarImpares</code> aqui mesmo.', type:'code', fn:'contarImpares',
-        guide:['Escreva no editor, linha por linha. O <b>Enter</b> já faz o recuo (os espaços do começo) sozinho.','Cada linha ganha <b class="ic g">✓</b>, <b class="ic y">○</b> ou <b class="ic r">✗</b> enquanto você digita. Os nomes das caixas são livres: <code>quantos</code>, <code>total</code> ou <code>c</code>, tanto faz, desde que você use o mesmo nome até o fim.','Quando terminar, aperte <b>Rodar testes</b>. O Console ao lado mostra se deu certo.'],
+        guide:['Escreva no editor, linha por linha. O <b>Enter</b> já faz o recuo (os espaços do começo) sozinho.','Cada linha ganha <b class="ic g">✓</b>, <b class="ic y">○</b> ou <b class="ic r">✗</b> enquanto você digita. Os nomes das caixas são livres: <code>quantos</code>, <code>total</code> ou <code>c</code>, tanto faz, desde que você use o mesmo nome até o fim.','Quando todas as linhas ficarem <b class="ic g">✓</b>, os testes rodam <b>sozinhos</b> e o Console ao lado mostra o resultado.'],
         start:'function contarImpares(lista) {\n  ', free:['lista','x','quantos'],
         model:[['function contarImpares(lista) {'],['let quantos = 0'],['for (const x of lista) {','for (let x of lista) {'],['if (x % 2 === 1) {','if (x % 2 == 1) {','if (x % 2 !== 0) {','if (x % 2 != 0) {'],['quantos += 1','quantos++','quantos = quantos + 1'],['}'],['}'],['return quantos'],['}']],
         tests:[[[3,4,7,10],2],[[2,4,6],0],[[1,1,1],3]],
@@ -932,6 +932,10 @@ function edCheckLines(item,id,silent){
   if(!silent && turnedGreen.some(Boolean)) beep('ok');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(`#${id}_bg .flash`).forEach(d=>d.classList.remove('flash'))));
   st.marks = marks; st.lines = lines;
+  // All lines right? Run the tests by itself, no button needed.
+  const complete = k >= item.model.length && marks.every(m=>m!=='r' && m!=='y') && !early;
+  if(complete && !silent && !st.autoRan){ st.autoRan = true; setTimeout(()=>edRun(item,id,true,true),250); }
+  if(!complete) st.autoRan = false;
   const left = item.model.length - k, stEl = document.getElementById(id+'_st');
   if(stEl) stEl.innerHTML = early
     ? `○ A linha ${early.n+1} está escrita certo, mas veio <b>cedo demais</b>. Antes dela ainda falta <code>${esc(early.want)}</code>.${early.want==='}'?' Toda <code>{</code> que abre precisa fechar antes de seguir.':''}`
@@ -954,8 +958,8 @@ function edMount(item,i,prefix,saved){
     }
   });
   document.getElementById(id+'_run').onclick = ()=>edRun(item,id,true);
-  document.getElementById(id+'_reset').onclick = ()=>{ ta.value = item.start||''; edState[id]={marks:[]}; edCheckLines(item,id,true); ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); };
-  edState[id] = {marks:[]};
+  document.getElementById(id+'_reset').onclick = ()=>{ ta.value = item.start||''; edState[id]={marks:[], fb:prefix+'fb'+i}; edCheckLines(item,id,true); ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); };
+  edState[id] = {marks:[], fb: prefix+'fb'+i};
   edCheckLines(item,id,true);
 }
 function countPairs(code,a,b){ let n=0; for(const ch of code){ if(ch===a) n++; if(ch===b) n--; } return n; }
@@ -976,7 +980,7 @@ function ptError(e, code){
   if(/is not iterable/.test(m)) return 'O <code>for</code> recebeu algo que não é lista. Confira o nome depois do <code>of</code>.';
   return esc(m);
 }
-function edRun(item,id,sound){
+function edRun(item,id,sound,auto){
   const ta = document.getElementById(id), con = document.getElementById(id+'_con'); if(!ta) return false;
   const logs = [], fakeConsole = {log:(...a)=>logs.push(a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))};
   let fn, out = '', pass = false;
@@ -1004,6 +1008,12 @@ function edRun(item,id,sound){
   con.innerHTML = out + noReturn + logHtml + sum;
   if(sound) beep(pass ? 'win' : right ? 'ok' : 'no');
   edState[id].pass = pass;
+  if(pass && sound){
+    const fb = document.getElementById(edState[id].fb);
+    if(fb){ fb.textContent = 'Certo. Os testes passaram sozinhos.'; fb.className = 'fb ok'; }
+    // Re-check every activity, so the exam unlocks without another click.
+    const ca = document.getElementById('checkAct'); if(ca && id.startsWith('a')) setTimeout(()=>ca.click(), 600);
+  }
   return pass;
 }
 
