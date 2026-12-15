@@ -397,7 +397,7 @@ const TIERS = [
     {id:'B5', t:'Acumular uma soma', d:'Some os pares numa caixa chamada total.', file:'missions/bronze/05-sum-evens.js', tags:['loop','if']},
     {id:'B6', t:'Virar função', d:'Coloque a soma dentro de somarPares(lista) e devolva o total com return.', file:'missions/bronze/06-sum-evens-function.js', tags:['funcao','loop','if']},
     {id:'B7', t:'Contar coisas', d:'contarImpares(lista) diz quantos números ímpares existem.', file:'missions/bronze/07-count-odds.js', tags:['funcao','loop','if']},
-    {id:'B8', t:'Achar o maior', d:'maior(lista) funcionando até quando todos os números são negativos.', tags:['funcao','loop','if']},
+    {id:'B8', t:'Achar o maior', d:'maior(lista) funcionando até quando todos os números são negativos.', file:'missions/bronze/08-find-max.js', tags:['funcao','loop','if']},
     {id:'B9', t:'Trabalhar com texto', d:'Encontre a palavra mais longa de uma frase.', tags:['funcao','texto','loop']},
     {id:'B10', t:'Carrinho de compras', d:'Some um carrinho e aplique desconto quando passar de 100.', boss:true, tags:['funcao','loop','if','projeto']}
   ]},
@@ -529,6 +529,44 @@ const TOUR_B7 = [
    say:'Resumindo. Quantos começa em zero. Cada ímpar que aparecer, quantos mais igual um. No final, return quantos entrega o resultado. Agora é com você. Se travar, volte e ouça de novo.'}
 ];
 
+const T_MAIOR_MOLDE = [
+  '<span class="k">function</span> <span class="f">maior</span>(lista) {',
+  '  <span class="k">let</span> campeao = <span class="c">/* o primeiro item */</span>;',
+  '  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {',
+  '    <span class="k">if</span> (<span class="c">/* x é maior que o campeão? */</span>) {',
+  '      <span class="c">/* x vira o campeão */</span>',
+  '    }',
+  '  }',
+  '  <span class="k">return</span> campeao;',
+  '}'
+];
+const TOUR_B8 = [
+  {code:['<span class="c">// lista: [3, 9, 4]</span>','<span class="c">// o maior é 9</span>'], hl:[1], t:'A nova missão',
+   show:'Achar o <b>maior número</b> da lista. Em <code>[3, 9, 4]</code> a resposta é <b>9</b>.',
+   say:'Nova missão: achar o maior número de uma lista. Na lista três, nove e quatro, o maior é o nove. De cabeça é fácil. Agora vamos ensinar o computador a fazer isso.'},
+  {code:['<span class="c">// olha o 3 → campeão: 3</span>','<span class="c">// olha o 9 → 9 é maior → campeão: 9</span>','<span class="c">// olha o 4 → 4 não é maior → campeão: 9</span>'], hl:[0,1,2], t:'Como você faz de cabeça',
+   show:'Você olha um por um e guarda o <b>campeão até agora</b>. Se aparece um maior, ele vira o novo campeão.',
+   say:'Como você faz de cabeça? Você olha um número de cada vez e guarda o campeão até agora. Olha o três, ele é o campeão. Olha o nove, é maior, então o nove vira campeão. Olha o quatro, não é maior, o nove continua.'},
+  {code:['<span class="k">const</span> lista = [<span class="num">3</span>, <span class="num">9</span>, <span class="num">4</span>];','lista[<span class="num">0</span>] <span class="c">// 3  (o primeiro)</span>','lista[<span class="num">1</span>] <span class="c">// 9</span>','lista[<span class="num">2</span>] <span class="c">// 4</span>'], hl:[1], t:'Pegando o primeiro item',
+   show:'<code>lista[0]</code> pega o <b>primeiro</b> item. Os colchetes com número dizem a posição, e a contagem <b>começa no zero</b>.',
+   say:'Para começar, o campeão vai ser o primeiro item da lista. Para pegar o primeiro, você escreve lista, abre colchetes, zero. A contagem das posições começa no zero, não no um. Então lista de zero é o três.'},
+  {code:['<span class="k">if</span> (x > campeao) {','  campeao = x;  <span class="c">// troca, não soma</span>','}'], hl:[0,1], t:'A comparação',
+   show:'<code>x > campeao</code> pergunta: o número da vez é <b>maior</b> que o campeão? Se sim, <code>campeao = x</code> <b>troca</b> o campeão. Repare: é <code>=</code>, não <code>+=</code>.',
+   say:'Agora a comparação. x maior que campeão pergunta se o número da vez é maior que o campeão. Se for, campeão igual x troca o campeão. Atenção: aqui é só o igual, sem o mais. A gente não quer somar, quer trocar.'},
+  {code:['<span class="c">// lista: [-5, -2, -9]</span>','<span class="k">let</span> campeao = <span class="num">0</span>; <span class="c">// ✗ armadilha</span>','<span class="c">// nenhum é maior que 0 → devolve 0</span>','<span class="c">// mas 0 nem está na lista!</span>'], hl:[1], t:'A armadilha',
+   show:'Por que não começar com <code>0</code>? Se todos forem <b>negativos</b>, nenhum ganha do 0, e a função devolve 0, que nem está na lista. Com <code>lista[0]</code> isso não acontece.',
+   say:'Cuidado com uma armadilha. Por que não começar o campeão com zero? Imagina a lista menos cinco, menos dois, menos nove. Nenhum desses é maior que zero, então a função devolveria zero. Só que zero nem está na lista! Começando com o primeiro item, isso não acontece.'},
+  {code:T_MAIOR_MOLDE, hl:[1,3,4], t:'O molde da sua missão',
+   show:'Faltam <b>três coisas</b>, nos comentários: o primeiro item, a pergunta do <code>if</code> e a troca. Você viu as três nos passos 3 e 4.',
+   say:'Este é o molde da sua missão. Faltam três coisas, onde estão os comentários. O primeiro item da lista, a pergunta do if, e a linha que troca o campeão. Você acabou de ver as três.'},
+  {code:T_MAIOR_MOLDE.concat(['','<span class="f">maior</span>([<span class="num">3</span>, <span class="num">9</span>, <span class="num">4</span>])     <span class="c">// 9</span>','<span class="f">maior</span>([-<span class="num">5</span>, -<span class="num">2</span>, -<span class="num">9</span>])  <span class="c">// -2</span>','<span class="f">maior</span>([<span class="num">7</span>])           <span class="c">// 7</span>']), hl:[10,11,12], t:'Como testar',
+   show:'O editor testa sozinho: tem que dar <b>9</b>, <b>-2</b> e <b>7</b>.',
+   say:'O editor testa sozinho com estas três listas. Três, nove e quatro tem que dar nove. Menos cinco, menos dois e menos nove tem que dar menos dois. E uma lista só com o sete tem que dar sete.'},
+  {code:T_MAIOR_MOLDE, hl:[1,3,4,7], t:'Resumo',
+   show:'<b>campeao = lista[0]</b> começa · <b>x > campeao</b> compara · <b>campeao = x</b> troca · <b>return</b> entrega. Agora é com você.',
+   say:'Resumindo. O campeão começa com o primeiro item. Em cada volta, você pergunta se x é maior que o campeão. Se for, x vira o campeão. No final, return entrega o campeão. Agora é com você.'}
+];
+
 const tour = {i:0, playing:false, steps:null, audio:null, el:null};
 function tourVoice(){
   const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -600,6 +638,49 @@ window.addEventListener('hashchange', tourStop);
 
 /* ---------- Lessons (written as you reach them) ---------- */
 const LESSONS = {
+  B8:{
+    fn:'maior', tour: TOUR_B8, tourAudio: 'audio/b8/',
+    explain:`
+<h3>O campeão até agora</h3>
+<p>Para achar o maior, você guarda numa caixa o <b>maior que viu até agora</b>. Se aparecer um maior, ele toma o lugar.</p>
+<h3>Três coisas novas</h3>
+<ul>
+<li><code>lista[0]</code> pega o <b>primeiro</b> item. A contagem das posições começa no 0.</li>
+<li><code>x > campeao</code> pergunta se <code>x</code> é maior.</li>
+<li><code>campeao = x</code> <b>troca</b> o valor da caixa (não soma).</li>
+</ul>
+<div class="callout"><b>A armadilha:</b> não comece com <code>0</code>. Se todos os números forem negativos, o 0 ganharia sem nem estar na lista.</div>
+<h3>Sua missão</h3>
+<p>Complete o molde na atividade 5. Faltam três coisas:</p>
+<pre class="code"><span class="k">function</span> <span class="f">maior</span>(lista) {
+  <span class="k">let</span> campeao = <span class="c">/* o primeiro item */</span>;
+  <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> lista) {
+    <span class="k">if</span> (<span class="c">/* x é maior que o campeão? */</span>) {
+      <span class="c">/* x vira o campeão */</span>
+    }
+  }
+  <span class="k">return</span> campeao;
+}</pre>`,
+    activities:[
+      {q:'O que aparece no Console?', code:'const lista = [8, 3, 5];\nconsole.log(lista[0]);', type:'input', a:'8', hint:'A contagem das posições começa no 0. Qual é o primeiro item?'},
+      {q:'O que <code>campeao = x</code> faz?', type:'choice', o:['Soma x no campeão','Troca o valor do campeão por x','Compara x com o campeão'], a:1, hint:'Só o = sem o + não soma.'},
+      {q:'O que aparece no Console?', code:'let c = 2;\nfor (const x of [2, 7, 1]) {\n  if (x > c) {\n    c = x;\n  }\n}\nconsole.log(c);', type:'input', a:'7', hint:'Siga volta por volta: 2 é maior que 2? 7 é maior que 2? 1 é maior que 7?'},
+      {q:'A armadilha: o que aparece no Console?', code:'let c = 0;\nfor (const x of [-4, -1, -6]) {\n  if (x > c) {\n    c = x;\n  }\n}\nconsole.log(c);', type:'input', a:'0', hint:'Algum número negativo é maior que 0?'},
+      {q:'Escreva a sua <code>maior</code> aqui mesmo.', type:'code', fn:'maior',
+        guide:['Escreva no editor, linha por linha. O <b>Enter</b> já faz o recuo sozinho.','Cada linha ganha <b class="ic g">✓</b>, <b class="ic y">○</b> ou <b class="ic r">✗</b>. O nome da caixa é livre (<code>campeao</code>, <code>m</code>…), desde que seja o mesmo até o fim.','Quando todas as linhas ficarem <b class="ic g">✓</b>, os testes rodam <b>sozinhos</b>.'],
+        start:'function maior(lista) {\n  ', free:['lista','x','campeao'],
+        model:[['function maior(lista) {'],['let campeao = lista[0]'],['for (const x of lista) {','for (let x of lista) {'],['if (x > campeao) {','if (campeao < x) {'],['campeao = x'],['}'],['}'],['return campeao'],['}']],
+        tests:[[[3,9,4],9],[[-5,-2,-9],-2],[[7],7]],
+        hint:'Se deu 0 na lista de negativos, o campeão começou com 0. Comece com lista[0].'}
+    ],
+    exam:{pass:4, q:[
+      {q:'O que aparece no Console?', code:'const lista = [10, 20, 30];\nconsole.log(lista[2]);', type:'input', a:'30'},
+      {q:'O que aparece no Console?', code:'let c = 5;\nfor (const x of [5, 8, 3]) {\n  if (x > c) {\n    c = x;\n  }\n}\nconsole.log(c);', type:'input', a:'8'},
+      {q:'Por que o campeão começa com <code>lista[0]</code> e não com <code>0</code>?', type:'choice', o:['Porque fica mais rápido','Porque, se todos forem negativos, o 0 ganharia sem estar na lista','Porque 0 dá erro'], a:1},
+      {q:'O que <code>3 > 7</code> responde?', type:'choice', o:['true (verdadeiro)','false (falso)'], a:1},
+      {q:'Usando a sua <code>maior</code>, quanto dá <code>maior([-3, -8, -1])</code>?', type:'input', a:'-1'}
+    ]}
+  },
   B7:{
     fn:'contarImpares', tour: TOUR_B7, tourAudio: 'audio/b7/',
     explain:`
@@ -1012,6 +1093,7 @@ function edRun(item,id,sound,auto){
     const fb = document.getElementById(edState[id].fb);
     if(fb){ fb.textContent = 'Certo. Os testes passaram sozinhos.'; fb.className = 'fb ok'; }
     // Re-check every activity, so the exam unlocks without another click.
+    if(id.startsWith('a') && curLesson) store.set(curLesson+':code', document.getElementById(id).value);
     const ca = document.getElementById('checkAct'); if(ca && id.startsWith('a')) setTimeout(()=>ca.click(), 600);
   }
   return pass;
@@ -1042,8 +1124,10 @@ function isRight(item,v){
 }
 function isEmpty(item,v){ return item.type==='multi' ? v.some(x=>x==='') : (v===null || v===''); }
 
+let curLesson = null;
 function renderLesson(id){
   const m = ALL.find(x=>x.id===id) || currentMission();
+  curLesson = m.id;
   const s = missionStatus(m);
   const L = LESSONS[m.id];
   const el = document.getElementById('view-aula');
@@ -1110,10 +1194,22 @@ function renderLesson(id){
   }
   if(step===3){
     if(exam && exam.pass){
+      const code = store.get(m.id+':code');
+      const idx = ALL.findIndex(x=>x.id===m.id), next = ALL[idx+1];
+      const already = done.has(m.id);
       pane.innerHTML = `<div class="result pass" style="margin-top:0"><h3>Prova aprovada: ${exam.score} de ${L.exam.q.length}</h3>
-        <p>Agora me mande o código da sua <code>${esc(L.fn||'função')}</code> no chat. Eu confiro, salvo no GitHub e a próxima janela da cidade acende.</p>
-        <p style="margin-top:12px"><button class="btn ghost" id="retake">Refazer a prova</button></p></div>`;
+        ${already ? `<p>Missão concluída. A janela dela já está acesa na cidade.</p>` : `<p>Missão completa. Aperte <b>Próxima missão</b> para seguir. Depois me mande o código no chat para eu salvar no GitHub.</p>`}
+        ${code ? `<pre class="code">${esc(code)}</pre><p style="margin-top:8px"><button type="button" class="copy" data-copy="${esc(code)}">Copiar meu código</button></p>` : ''}
+        <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">${next ? `<button class="btn" id="goNext">Próxima missão: ${esc(next.id)} · ${esc(next.t)} →</button>` : ''}<button class="btn ghost" id="retake">Refazer a prova</button></p></div>`;
       document.getElementById('retake').onclick = ()=>{store.set(m.id+':exam', null); renderLesson(m.id)};
+      const gn = document.getElementById('goNext');
+      if(gn) gn.onclick = ()=>{
+        if(!done.has(m.id)){
+          const ld = store.get('localDone') || []; if(!ld.includes(m.id)) ld.push(m.id); store.set('localDone', ld);
+          done.add(m.id); drawTown(done.size); renderTop(); beep('win');
+        }
+        location.hash = '#aula/'+next.id;
+      };
       return;
     }
     pane.innerHTML = `<p class="lead" style="margin-top:0">Sem pistas agora. Para passar: ${L.exam.pass} de ${L.exam.q.length} certas. Pode usar o Console para testar.</p>
@@ -1276,7 +1372,7 @@ window.addEventListener('hashchange', route);
 (async()=>{
   try{ const r = await fetch('progress.json',{cache:'no-store'}); if(!r.ok) throw 0; P = await r.json(); }
   catch(e){ P = FALLBACK; }
-  done = new Set(P.completed||[]);
+  done = new Set([...(P.completed||[]), ...(store.get('localDone')||[])]);
   drawTown(done.size);
   renderTop();
   route();
